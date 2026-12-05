@@ -755,14 +755,57 @@ footer{color:#9c94b4;font-size:12px;text-align:center;margin:18px}
 
 </div>
 <script>
+/* セーブデータ検証：JSON構造・型・サイズ・異常値を読み込み前に確認 */
+window.__validateHoshiSave = function(obj){
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+  const known = ["coins","day","playerLevel","unlockedCharacters","equipmentOwned","party","logs","timeIdx","affection","knowledge","magic","mood","energy","crowAffection","playerName","playerGender","battle","characters","inventory","equipment","quests","achievements","settings"];
+  if (!known.some(k => Object.prototype.hasOwnProperty.call(obj,k))) return false;
+  const forbidden = new Set(["__proto__","prototype","constructor"]);
+  let nodes = 0;
+  function walk(v, depth, key){
+    if (++nodes > 100000 || depth > 24) return false;
+    if (v === null || typeof v === "boolean") return true;
+    if (typeof v === "string") return v.length <= 200000;
+    if (typeof v === "number") {
+      if (!Number.isFinite(v)) return false;
+      if (/^(coins|day|timeIdx|moves|affection|knowledge|magic|mood|energy|crowAffection|playerLevel|playerExp|helPity|battleWins|hp|hpNow|mp|mpNow|atk|def|magic|speed|exp|level|count|amount|quantity|price|gold)$/i.test(key || "") && Math.abs(v) > 1000000000000) return false;
+      return true;
+    }
+    if (Array.isArray(v)) {
+      if (v.length > 20000) return false;
+      if (key === "logs" && !v.every(x => typeof x === "string" && x.length <= 200000)) return false;
+      return v.every(x => walk(x, depth+1, ""));
+    }
+    if (typeof v === "object") {
+      const proto = Object.getPrototypeOf(v);
+      if (proto !== Object.prototype && proto !== null) return false;
+      const keys = Object.keys(v);
+      if (keys.length > 20000) return false;
+      for (const k of keys) if (forbidden.has(k) || !walk(v[k], depth+1, k)) return false;
+      return true;
+    }
+    return false;
+  }
+  if (!walk(obj,0,"")) return false;
+  for (const k of ["coins","day","playerLevel","playerExp","helPity","battleWins","energy","affection","knowledge","magic","mood","crowAffection"]) {
+    if (k in obj && (typeof obj[k] !== "number" || !Number.isFinite(obj[k]) || obj[k] < 0 || obj[k] > 1000000000000)) return false;
+  }
+  if ("timeIdx" in obj && (!Number.isInteger(obj.timeIdx) || obj.timeIdx < 0 || obj.timeIdx > 4)) return false;
+  for (const k of ["unlockedCharacters","equipmentOwned","party","logs"]) if (k in obj && !Array.isArray(obj[k])) return false;
+  if ("playerName" in obj && (typeof obj.playerName !== "string" || obj.playerName.length > 80)) return false;
+  if ("playerGender" in obj && (typeof obj.playerGender !== "string" || !["男性","女性","その他・未設定"].includes(obj.playerGender))) return false;
+  return true;
+};
 const initial={day:1,timeIdx:0,moves:3,affection:10,knowledge:5,magic:8,mood:70,energy:100,coins:12,crowAffection:0,logs:["1日目：図書館での生活が始まった。"]};
 const cloneInitial=()=>JSON.parse(JSON.stringify(initial));
 const TIMES=["朝","昼","夜","深夜","早朝"];
 const TIME_QUOTES=["朝の光が図書館に差し込む。","高く昇った日差しが、書架を明るく照らしている。","窓の外に星が瞬き始め、図書館に夜が訪れた。","図書館はしんと静まり返り、深夜の空気が満ちている。","東の空がほんのり白み、早朝の冷たい空気が流れ込んできた。"];
 let s;
 try {
- const saved=JSON.parse(localStorage.getItem("hoshiLibrarySave")||"null");
- s=saved&&typeof saved==="object" ? {...cloneInitial(),...saved} : cloneInitial();
+ const rawSaved=localStorage.getItem("hoshiLibrarySave");
+ const saved=rawSaved ? JSON.parse(rawSaved) : null;
+ if (saved && !window.__validateHoshiSave(saved)) throw new Error("保存データの形式または内容が不正です");
+ s=saved ? {...cloneInitial(),...saved} : cloneInitial();
  if(!Array.isArray(s.logs)) s.logs=cloneInitial().logs;
  for(const k of ["day","moves","affection","knowledge","magic","mood","energy","coins","crowAffection"]) {
    if(!Number.isFinite(Number(s[k]))) s[k]=initial[k];
@@ -771,13 +814,15 @@ try {
  s.playerGender=(typeof s.playerGender==="string"&&["男性","女性","その他・未設定"].includes(s.playerGender))?s.playerGender:"その他・未設定";
 } catch(e) {
   try {
-    const backup=JSON.parse(localStorage.getItem("hoshiLibrarySave.backup")||"null");
-    s=backup&&typeof backup==="object"&&!Array.isArray(backup)
-      ? {...cloneInitial(),...backup}
-      : cloneInitial();
+    const backupRaw=localStorage.getItem("hoshiLibrarySave.backup");
+    const backup=backupRaw ? JSON.parse(backupRaw) : null;
+    if (!backup || !window.__validateHoshiSave(backup)) throw new Error("有効なバックアップがありません");
+    s={...cloneInitial(),...backup};
     console.warn("保存データを読み込めなかったため、自動バックアップから復旧しました。",e);
-  } catch(_backupError) {
+    try { localStorage.setItem("hoshiLibrarySave", JSON.stringify(s)); } catch(_){ }
+  } catch(backupError) {
     s=cloneInitial();
+    console.error("セーブデータとバックアップの両方を読み込めません。初期データで起動します。",e,backupError);
   }
 }
 s.unlockedCharacters=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];s.helPity=Math.max(0,Number(s.helPity)||0);
@@ -4141,17 +4186,7 @@ ensureSea();renderSea();
   }
 
   function validSaveObject(obj){
-    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
-    const hasKnownField = ["coins","day","playerLevel","unlockedCharacters","equipmentOwned","party","logs"]
-      .some(k => Object.prototype.hasOwnProperty.call(obj, k));
-    if (!hasKnownField) return false;
-    for (const k of ["coins","day","playerLevel","playerExp","helPity","battleWins"]) {
-      if (k in obj && (!Number.isFinite(Number(obj[k])) || Number(obj[k]) < 0)) return false;
-    }
-    for (const k of ["unlockedCharacters","equipmentOwned","party","logs"]) {
-      if (k in obj && !Array.isArray(obj[k])) return false;
-    }
-    return true;
+    return typeof window.__validateHoshiSave === "function" && window.__validateHoshiSave(obj);
   }
 
   function addSaveTools(){
@@ -4178,7 +4213,8 @@ ensureSea();renderSea();
         if (typeof save === "function") save();
         const data = localStorage.getItem(SAVE_KEY);
         if (!data) throw new Error("保存データがありません");
-        JSON.parse(data);
+        const parsed = JSON.parse(data);
+        if (!validSaveObject(parsed)) throw new Error("保存データの内容が不正なため、バックアップできません");
         downloadText("hoshiLibrarySave-backup.json", data);
         byId("saveRecoveryStatus").textContent = "バックアップファイルを作成しました。";
       } catch(err) {
@@ -4572,6 +4608,124 @@ ensureSea();renderSea();
     document.head.appendChild(style);
   }
   renderBagWithStats();
+})();
+</script>
+
+<script id="combat-processing-unification-v1">
+(()=>{
+  'use strict';
+  const finiteDuration = value => Number.isFinite(Number(value))
+    ? Math.max(0, Math.min(99, Math.floor(Number(value)))) : 0;
+
+  function normalizeUnitStatus(unit, side){
+    if(!unit || typeof unit !== 'object') return;
+    if(!unit.status || typeof unit.status !== 'object' || Array.isArray(unit.status)) unit.status = {};
+    const st = unit.status;
+    // 旧データ・旧スキル名を共通キーへ統合。二重カウントを避けるため旧キーは削除。
+    if(side === 'enemy'){
+      st.confusion = Math.max(finiteDuration(st.confusion), finiteDuration(st.confuse));
+      delete st.confuse;
+      st.stun = Math.max(finiteDuration(st.stun), finiteDuration(st.paralyze));
+      delete st.paralyze;
+    } else {
+      st.confusion = Math.max(finiteDuration(st.confusion), finiteDuration(st.confuse));
+      delete st.confuse;
+      st.stun = Math.max(finiteDuration(st.stun), finiteDuration(st.paralyze));
+      delete st.paralyze;
+    }
+    for(const key of Object.keys(st)){
+      if(typeof st[key] === 'number' || (typeof st[key] === 'string' && st[key].trim() !== '')){
+        const n = Number(st[key]);
+        if(Number.isFinite(n) && n >= 0) st[key] = finiteDuration(n);
+      }
+    }
+    // 敵の拘束は旧実装で status の外に保存されているため、従来形式を維持して数値だけ正規化。
+    if(side === 'enemy'){
+      if(unit.bound != null) unit.bound = finiteDuration(unit.bound);
+      if(unit.slow != null) unit.slow = finiteDuration(unit.slow);
+    }
+  }
+
+  function normalizeBattle(b){
+    if(!b || typeof b !== 'object') return;
+    if(!Array.isArray(b.party)) b.party = [];
+    const foes = Array.isArray(b.foes) ? b.foes : (b.foe ? [b.foe] : []);
+    if(!Array.isArray(b.foes) && foes.length) b.foes = foes;
+    for(const u of b.party){
+      normalizeUnitStatus(u, 'party');
+      if(u && Number.isFinite(Number(u.hp)) && Number.isFinite(Number(u.maxHp)))
+        u.hp = Math.max(0, Math.min(Number(u.maxHp), Number(u.hp)));
+    }
+    for(const f of foes){
+      normalizeUnitStatus(f, 'enemy');
+      if(f && Number.isFinite(Number(f.hp)) && Number.isFinite(Number(f.hpNow)))
+        f.hpNow = Math.max(0, Math.min(Number(f.hp), Number(f.hpNow)));
+    }
+  }
+
+  // すべての攻撃・スキル経路が呼ぶ敵ターン処理の入口で状態を統一。
+  if(typeof enemyTurn === 'function' && !enemyTurn.__combatUnified){
+    const previousEnemyTurn = enemyTurn;
+    const unifiedEnemyTurn = function(){
+      const b = s && s.battle;
+      if(!b || !b.active) return;
+      normalizeBattle(b);
+      const result = previousEnemyTurn.apply(this, arguments);
+      normalizeBattle(b);
+      const foes = Array.isArray(b.foes) ? b.foes : (b.foe ? [b.foe] : []);
+      // DOT・反射・追撃などで最後の敵が倒れた場合も、勝利判定を必ず通す。
+      if(b.active && foes.length && foes.every(f => Number(f?.hpNow) <= 0)) finishVictory();
+      // 行動不能・反射ダメージなどで味方全員が倒れたケースを一元的に敗北確定。
+      if(b.active && b.party.length && !b.party.some(u => Number(u?.hp) > 0)){
+        b.active = false;
+        b.defeatProcessed = true;
+        if(!b.defeatCoinsDeducted){
+          b.defeatCoinsDeducted = true;
+          const current = Math.max(0, Number(s.coins) || 0);
+          const lost = Math.min(current, Math.max(1, Math.floor(current * 0.05)));
+          s.coins = Math.max(0, current - lost);
+          if(typeof combatLog === 'function') combatLog(`パーティーは全員倒れてしまった……。敗北の代償として${lost}コインを失った。`);
+          if(typeof save === 'function') save();
+        }
+      }
+      return result;
+    };
+    unifiedEnemyTurn.__combatUnified = true;
+    enemyTurn = unifiedEnemyTurn;
+  }
+
+  // 勝利報酬・ストーリー解放・素材ドロップを含む多段ラッパー全体を一度だけ実行。
+  if(typeof finishVictory === 'function' && !finishVictory.__combatUnified){
+    const previousFinishVictory = finishVictory;
+    const unifiedFinishVictory = function(){
+      const b = s && s.battle;
+      if(!b || !b.active || b.victoryProcessed || b.victoryProcessing) return;
+      normalizeBattle(b);
+      const foes = Array.isArray(b.foes) ? b.foes : (b.foe ? [b.foe] : []);
+      if(!foes.length || foes.some(f => Number(f?.hpNow) > 0)) return;
+      b.victoryProcessing = true;
+      try{
+        const result = previousFinishVictory.apply(this, arguments);
+        // 錬金術双子などの復活フェーズでは active のままなので、次の撃破判定を許可。
+        if(!b.active){
+          b.victoryProcessed = true;
+          b.victoryProcessing = false;
+        } else {
+          b.victoryProcessing = false;
+        }
+        return result;
+      } catch(error){
+        b.victoryProcessing = false;
+        throw error;
+      }
+    };
+    unifiedFinishVictory.__combatUnified = true;
+    finishVictory = unifiedFinishVictory;
+  }
+
+  // 既に進行中の戦闘セーブも、次の描画・行動から安全な共通形式にする。
+  if(typeof s !== 'undefined' && s.battle) normalizeBattle(s.battle);
+  window.__combatProcessingUnified = true;
 })();
 </script>
 
