@@ -382,6 +382,34 @@ footer{color:#9c94b4;font-size:12px;text-align:center;margin:18px}
 .companion{align-items:flex-start!important}
 .companion>img{justify-self:start!important;align-self:flex-start!important;object-position:left center!important;object-fit:contain!important}
 </style>
+<style id="yukito-left-layout-fix">
+/* ユキトのカードを氷冠の皇子カードと同じ左画像・右テキスト配置にする */
+.permafrost-room .permafrost-grid > .permafrost-tile:has(> .permafrost-enemy-art) {
+  display: grid;
+  grid-template-columns: minmax(130px, 28%) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.permafrost-room .permafrost-grid > .permafrost-tile > .permafrost-enemy-art {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  max-width: none;
+  height: 300px;
+  margin: 0;
+  object-fit: contain;
+}
+@media (max-width: 560px) {
+  .permafrost-room .permafrost-grid > .permafrost-tile:has(> .permafrost-enemy-art) {
+    grid-template-columns: 1fr;
+  }
+  .permafrost-room .permafrost-grid > .permafrost-tile > .permafrost-enemy-art {
+    width: min(100%, 230px);
+    height: 230px;
+    margin: 0 auto 8px;
+  }
+}
+</style>
 </head>
 <body>
 <div aria-labelledby="nameTitle" aria-modal="true" class="name-gate" id="nameGate" role="dialog">
