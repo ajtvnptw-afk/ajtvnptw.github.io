@@ -3614,6 +3614,62 @@ document.addEventListener('click', function(event) {
   for(const [id,b] of Object.entries(s.storyArchive.bossStories||{})){items.push({id,title:b.title,text:b.text,why:'BOSS撃破で解放'});}
   return items;
  }
+ function characterProfile(c){
+  const lines=Array.isArray(c.tp?.[1])?c.tp[1]:[];
+  const all=lines.join(' ');
+  const tone={
+   gentle:'穏やかで思いやりがあり、相手の気持ちや周囲の変化をよく見ている。自分の歩幅を大切にし、争いを避けながらも守りたいものには誠実に向き合う。',
+   proud:'自尊心と責任感が強く、理想に向かって努力を惜しまない。誇り高く見える一方、弱い立場の人を見捨てられない情の厚さも持つ。',
+   cool:'口数は多くないが観察力と判断力に優れる。感情を表に出すのは得意ではないものの、信頼した相手には行動で誠意を示す。',
+   shy:'慎重で繊細。自分の好きなものや得意分野には強いこだわりがあり、安心できる相手の前では少しずつ本音を見せる。',
+   momo:'愛情表現が豊かで、相手との距離を縮めることに積極的。反応に敏感で、思いどおりにならないと拗ねることもある。',
+   cheer:'明るく行動的で、仲間を巻き込む力がある。勢いで失敗することもあるが、困っている人を放っておけない。',
+   sly:'頭の回転が速く、相手の反応を楽しみながら立ち回る。軽口の裏に本心を隠すことがあり、簡単には隙を見せない。',
+   dreamy:'独自の価値観や世界観を持ち、自分の関心にまっすぐ。周囲と少しずれた言動をすることもあるが、本人なりの筋や優しさがある。',
+   sibylla:'規律と責務を重んじ、判断に迷いが少ない。厳格さの根底には、共同体を守り秩序を維持しようとする強い意志がある。',
+   holy:'信念が強く、自分の正しさを疑わずに行動する。善意と使命感が強いぶん、相手の考えを受け入れるには時間がかかる。',
+   mischief:'反応が速く、挑発的で負けず嫌い。退屈を嫌い、相手の力量を試すような言動をするが、認めた相手には率直。'
+  };
+  const first=(()=>{const candidates=['わたし','私','僕','ぼく','俺','あたし','ボク','ユズ','我'];for(const x of candidates)if(all.includes(x))return x;return '台詞からは特定できない';})();
+  const otherNames=(typeof CAST!=='undefined'?CAST:[]).filter(x=>x.id!==c.id&&all.includes(x.n)).map(x=>x.n);
+  const isNereo=c.n==='ネレオ';
+  const isLeon=c.n==='レオン';
+  const isLily=c.n==='リリィ';
+  const isLucretia=c.n==='ルクレツィア';
+  const isHel=c.n==='ヘル';
+  const isHeine=c.n==='ハイネ';
+  const relationNotes=[];
+  if(isNereo)relationNotes.push('家族：兄のラメールのみ');
+  if(isLeon)relationNotes.push('ライバル：セラをライバル視している');
+  else if(isLily){relationNotes.push('家族：いない');relationNotes.push('友人：ロザリオ');}
+  else if(isLucretia){relationNotes.push('家族：母親・父親');relationNotes.push('友人：いない');}
+  else if(isHel){relationNotes.push('家族：いない');relationNotes.push('友人：クロノス');}
+  else if(/兄さん|兄/.test(all))relationNotes.push('家族：兄にあたる人物への言及がある（台詞内の呼称を参照）');
+  if(/弟/.test(c.t+' '+all))relationNotes.push('家族：弟との関係がプロフィール・台詞に記載されている');
+  if(/相棒/.test(all+' '+c.t))relationNotes.push('相棒：相棒と呼ぶ大切な存在がいる');
+  if(/会長|生徒会/.test(c.t+' '+all))relationNotes.push('生徒会：会長・役員・書記など、学園の運営に関わる人物と接点がある');
+  if(/先輩/.test(all))relationNotes.push('先輩：台詞内で先輩と呼ぶ人物を慕う／意識している');
+  if(otherNames.length)relationNotes.push('台詞に登場する人物：'+[...new Set(otherNames)].join('、'));
+  const interests=[...new Set((c.t+' '+all).match(/錬金術|調合|薬|魔道具|研究|花|植物|森|水|海|深海|時間|お茶|剣|鍛錬|規則|書庫|本|蝶|キノコ|茸|竜|魔獣|炎|爆炎|魔法陣|呪い|毒|狼|鴉|薔薇|祈り|神|音楽|風|氷|雪|雷|人形|傀儡|封印|鎖|夢|遊び|パーティー/g)||[])];
+  const dislikes=[];
+  if(/触らないで|話しかけるなら、用件だけ/.test(all))dislikes.push('作業や研究を邪魔されること');
+  if(/規則違反|秩序|校則/.test(all))dislikes.push('規律を乱す行為');
+  if(/退屈/.test(all))dislikes.push('退屈で変化のない時間');
+  if(/怖い/.test(all))dislikes.push('不意の恐怖や苦手な状況');
+  if(!dislikes.length)dislikes.push('明確な苦手なものは未登録。今後の会話や物語で判明予定');
+  const dialogue=lines.length?lines.slice(0,5).join('\n'):'セリフは未登録';
+  return [
+   '【基本情報】',`年齢：${isHel?'不詳':isHeine?'19歳':isNereo||isLeon||isLily||isLucretia?'15歳':'公式設定未登録（学年などの記載がある場合は肩書き欄を参照）'}`,`性別：${isHel?'外見は男性。ただし人間ではない堕天使のため、性別の概念がない':isHeine?'男':isNereo||isLeon?'男':isLily||isLucretia?'女':'公式設定未登録'}`,`誕生日：${isHel?'不明':isHeine?'8月5日':isNereo?'3月19日':isLeon?'3月30日':isLily?'11月4日':isLucretia?'6月7日':'未設定'}`,`身長：${isHel?'172cm':isHeine?'183cm':isNereo?'176cm':isLeon?'173cm':isLily?'152cm':isLucretia?'144cm':'未設定'}`,`所属・肩書き：${c.t}`,
+   '', '【外見】',`髪型・髪色：${isHel?'黒髪':isHeine?'薄紫のロングヘア':isNereo?'黒髪。右目を前髪で隠している':isLeon?'金髪':isLily?'ペールグリーンのワンレンボブ':isLucretia?'白髪の縦ロールツイン':'立ち絵のビジュアル設定を参照（文章プロフィールには未登録）'}`,`目の色：${isHel?'赤':isHeine?'翠眼':isNereo||isLeon?'青':isLily?'ホワイト。右目から白百合が咲いている':isLucretia?'赤':'立ち絵のビジュアル設定を参照（文章プロフィールには未登録）'}`,
+   '', '【性格・人柄】',tone[c.v]||'本人の台詞や行動から読み取れる個性を持つ。交流や物語を通じて、さらに詳しい一面が明らかになる。',
+   '', '【口調・話し方】',`口調の傾向：${c.v==='cool'?'簡潔で落ち着いた言い回し':c.v==='cheer'?'明るく勢いのある話し方':c.v==='shy'?'控えめで慎重な話し方':c.v==='proud'?'自信と品格を感じさせる話し方':c.v==='sly'?'軽妙で含みのある話し方':c.v==='dreamy'?'独特の間や感性を感じさせる話し方':'柔らかく相手を気遣う話し方'}`,`一人称：${first}`,'セリフ例：',dialogue,
+   '', '【好きなこと・関心】',interests.length?interests.join('・'):'肩書き・台詞に表れている魔法や役割が主な関心分野。具体的な趣味は未登録。',
+   '', '【苦手・嫌いなこと】',dislikes.join('・'),
+   '', '【人間関係】',relationNotes.length?relationNotes.join('\n'):'家族・友人・ライバル・相棒の詳細は未登録。関連人物との会話やサイドストーリーで順次追加予定。',
+   '', '【図鑑メモ】',`属性：${(typeof getElements==='function'?getElements(c.id):[]).join('・')||'未登録'}`,`好感度：${Math.floor(affection(c.id))}`,`加入状況：${unlocked(c.id)?'加入済み':'未加入'}`,
+   '', '※年齢・誕生日・身長・外見色など、ゲーム内に確定データがない項目は推測で埋めず「未設定」としています。'
+  ].join('\n');
+ }
  function openReader(title,text){$('storyReaderTitle').textContent=String(title??'').replace(/\\n/g,'\n');$('storyReaderText').textContent=String(text??'').replace(/\\n/g,'\n');$('storyReader').hidden=false;$('storyReader').scrollIntoView({behavior:'smooth',block:'nearest'});}
  function render(){
   state();
@@ -3635,7 +3691,7 @@ document.addEventListener('click', function(event) {
   const m=e.target.closest('[data-read-main]');if(m){const ch=mainChapters.find(x=>x.id===m.dataset.readMain);if(ch){openReader(ch.title,ch.text);if(!s.storyArchive.readMain.includes(ch.id))s.storyArchive.readMain.push(ch.id);render();}return;}
   const sd=e.target.closest('[data-read-side]');if(sd){const x=sideItems().find(y=>y.id===sd.dataset.readSide);if(x){openReader(x.title,x.text);if(!s.storyArchive.readSide.includes(x.id))s.storyArchive.readSide.push(x.id);render();}return;}
   const rr=e.target.closest('[data-reread]');if(rr){const [kind,id]=rr.dataset.reread.split(':');const ch=kind==='main'?mainChapters.find(x=>x.id===id):sideItems().find(x=>x.id===id);if(ch)openReader(ch.title,ch.text);return;}
-  const ci=e.target.closest('[data-char-info]');if(ci){const c=CAST.find(x=>x.id===ci.dataset.charInfo);if(c)openReader(c.n+' — キャラクタープロフィール',`名前：${c.n}\\n所属・肩書き：${c.t}\\n性格傾向：${c.v}\\n属性：${(typeof getElements==='function'?getElements(c.id):[]).join('・')||'未登録'}\\n好感度：${Math.floor(affection(c.id))}\\n加入状況：${unlocked(c.id)?'加入済み':'未加入'}\\n\\n人物メモ・台詞：\\n${Array.isArray(c.tp?.[1])?c.tp[1].join('\\n'):'詳細情報は今後の物語で明らかになる。'}`);return;}
+  const ci=e.target.closest('[data-char-info]');if(ci){const c=CAST.find(x=>x.id===ci.dataset.charInfo);if(c)openReader(c.n+' — 詳細プロフィール',characterProfile(c));return;}
  });
  $('storyReaderClose').addEventListener('click',()=>$('storyReader').hidden=true);
  const prevRender=typeof render==='function'?render:null;
