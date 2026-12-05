@@ -384,15 +384,17 @@ footer{color:#9c94b4;font-size:12px;text-align:center;margin:18px}
 <div class="name-box"><h2 id="nameTitle">✨ 図書館へようこそ</h2>
 <p>物語の主人公となる、あなたの名前を教えてください。<br/>入力した名前が、物語や記録の中で使われます。</p>
 <form id="nameForm"><input autocomplete="nickname" id="playerNameInput" maxlength="12" placeholder="プレイヤー名を入力" required="" type="text"/>
-<button type="submit">この名前で始める</button></form></div></div>
+<label for="playerGenderInput" style="display:block;margin:10px 0 5px">プレイヤーの性別</label><select id="playerGenderInput" style="width:100%;padding:10px;border-radius:8px;background:#30304e;color:#fff;border:1px solid #655985"><option value="その他・未設定">その他・未設定</option><option value="男性">男性</option><option value="女性">女性</option></select>
+<button type="submit">この設定で始める</button></form></div></div>
 <div class="wrap">
-<header id="top"><div><h1>星灯りの魔法図書館</h1><p>魔法図書館で学園の仲間たちと交流し、冒険する学園生活。</p></div><div class="tag">PC向け・試作版 0.5</div></header>
+<header id="top"><div><h1>星灯りの魔法図書館</h1><p>魔法図書館で学園の仲間たちと交流し、冒険する学園生活。</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="openPlayerSettings" style="padding:8px 12px">✏️ 名前・性別を変更</button><div class="tag">PC向け・試作版 0.5</div></div></header>
 <nav class="pc-quick-nav" aria-label="PC用クイック移動">
   <a href="#top">▲ TOP</a>
   <a href="#storyArchiveAddon" data-story-tab="main">📖 ストーリー</a>
   <a href="#storyArchiveAddon" data-story-tab="dex">📚 図鑑</a>
   <a href="#alchemyRoom">🗺️ エリア</a>
   <a href="#battlePanel">⚔️ 討伐・訓練</a>
+  <a href="#lilyTalk" id="quickNavExchange">💬 交流</a>
   <a href="#equipShop">🎲 ガチャ</a>
   <a href="#growthForgePanel">⚒️ 装備工房＆覚醒の祭壇</a>
   <a href="#magicAcademy">🏫 魔法学園</a>
@@ -467,8 +469,8 @@ footer{color:#9c94b4;font-size:12px;text-align:center;margin:18px}
 
 
 <div><b>ミント（ガチャ限定・最高レア）</b><ul>リーフヒール（MP400）：味方単体のHPを攻撃力の180%回復し、状態異常を1つ解除。風の加護（MP600）：味方全体の防御力を2ターン1.5倍にする。必殺・森の祝福（MP1000）：味方全体のHPを攻撃力の300%回復し、2ターン被ダメージを30%軽減。基礎ステータス：HP10800／攻撃4200／防御2700／魔力4800。属性：風・木・精霊。役割：回復・防御支援型。</ul></div><div><b>シエラ（ガチャ限定・最高レア）</b><ul>氷華一閃（MP450）：敵単体に攻撃力360%の氷属性ダメージを与え、1ターン凍結。蒼月の構え（MP600）：自身の防御力を3ターン1.5倍にする。必殺・白夜天晶一閃（MP1050）：敵全体に攻撃力720%の氷属性ダメージを与え、2ターン凍結。基礎ステータス：HP11600／攻撃5200／防御2450／魔力4300。属性：氷・剣。役割：高火力の氷属性物理アタッカー兼防御型。</ul></div>
-<div><b>❄️ フリーズ｜氷属性・防御支援型／妨害アタッカー</b><ul>基礎ステータス：HP 11,200／攻撃 2,600／防御 2,800／魔力 5,200属性：氷通常スキル：氷鎖・拘束陣（MP450）— 敵全体に魔力依存ダメージ、速度低下と拘束支援スキル：絶対零壁（MP600）— 味方全員の防御力を3ターン強化必殺技：白銀断罪（MP1050）— 敵全体に大ダメージを与え、凍結役割：高い防御力と氷魔法で味方を守り、敵の行動を封じる防御支援型</ul></div><div><b>ロザリオ｜闇・木・反射回復支援型</b><ul>基礎ステータス：HP 11800／攻撃 3100／防御 2100／魔力 5100黒薔薇の誓約（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。生命収奪の祈祷（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・終焉花葬「ロザリオ・ノワール」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>サクヤ｜風・木・回復強化アタッカー</b><ul>基礎ステータス：HP 11200／攻撃 2600／防御 1950／魔力 5600花霞の癒風（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。桜影分身（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・千花天舞「桜嵐」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ココ｜土・防御支援／崩壊アタッカー</b><ul>基礎ステータス：HP 13800／攻撃 3000／防御 3300／魔力 2600大地の剛体（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。岩盤粉砕（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・天墜砕星「グランドブレイク」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ゼノ｜雷・高速クリティカルアタッカー</b><ul>基礎ステータス：HP 10600／攻撃 5900／防御 1750／魔力 3900迅雷連閃（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。雷光残像（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・神速雷帝「ライトニング・ゼロ」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ディアベル｜火・諸刃の爆炎アタッカー</b><ul>基礎ステータス：HP 10800／攻撃 5200／防御 1600／魔力 4200爆炎乱舞（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。灼熱共鳴（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・紅蓮終宴「インフェルノ」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>シビュラ｜雷・氷・全体強化／制圧型</b><ul>基礎ステータス：HP 12500／攻撃 3500／防御 2400／魔力 6500双極の勅令（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。氷雷審判（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・天律裁定「アストラル・ジャッジ」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>カフカ｜光・闇・反転／編成支援型</b><ul>基礎ステータス：HP 10800／攻撃 3200／防御 2500／魔力 6100光闇反転（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。秩序の檻（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・背理の審判「パラドクス」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>レーニア｜毒・闇・毒／回避アタッカー</b><ul>基礎ステータス：HP 9900／攻撃 2500／防御 1900／魔力 6100深毒の霧（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。幻惑魔眼（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・終毒幻葬「ミラージュ・ヴェノム」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ソウマ｜雷・風・回避／連撃アタッカー</b><ul>基礎ステータス：HP 11100／攻撃 4100／防御 2200／魔力 5000嵐雷の構え（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。策謀の一手（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・天穿迅雷「ストームレイド」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ルカ｜闇・精神・魅了／吸収型</b><ul>基礎ステータス：HP 10800／攻撃 4200／防御 1800／魔力 5600夢魔の口づけ（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。魂魄吸収（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・永夢支配「ナイトメア」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>クロノス｜時・時間操作／行動支援型</b><ul>基礎ステータス：HP 12000／攻撃 2600／防御 2300／魔力 6800時針穿ち（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。時空加速（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・因果改変「クロノ・リセット」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ヴァルド｜土・召喚・召喚／防御支援型</b><ul>基礎ステータス：HP 11600／攻撃 2900／防御 3100／魔力 4700魔獣召喚（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。大地の守護（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・冥獣王顕現「ヴァルド・レガリア」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ミドリ｜風・結界・防御／かばう型</b><ul>基礎ステータス：HP 14500／攻撃 2400／防御 4400／魔力 3900翠風結界（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。身代わりの陣（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・万象守護「エメラルド・ウォール」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>エルナ｜火・竜・火属性編成支援／強化型</b><ul>基礎ステータス：HP 12000／攻撃 3400／防御 2400／魔力 4700竜奏鼓舞（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。紅蓮の咆哮（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・焔竜協奏「フレア・シンフォニー」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>クロウ｜闇・封印・封印／妨害型</b><ul>基礎ステータス：HP 11700／攻撃 3600／防御 2600／魔力 5000影鎖封じ（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。恐怖の帳（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・終幕封印「ナイト・ロック」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ハイネ｜闇・錬金・回復／状態異常支援型</b><ul>基礎ステータス：HP 10500／攻撃 2400／防御 2200／魔力 5900万能調合薬（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。禁忌の調合（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・賢者の大錬成「アルケミア」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>🌑 ノクティア｜闇・火・精神属性／妨害型魔法アタッカー（ガチャ限定・最高レア）</b><ul>性格：いたずら好きで自信家。相手をからかう小悪魔気質だが、信頼した仲間には不器用な優しさを見せる。光と影の両方を受け入れる現実主義者。基礎ステータス：HP 11,200／攻撃 4,800／防御 2,050／魔力 6,200属性：闇・火・精神。役割：高魔力の範囲攻撃と敵弱体化を得意とする妨害アタッカー。影炎弾（MP450）：敵単体に魔力325%の闇・火属性ダメージ。3ターン火傷、2ターン攻撃力低下。星蝕の帳（MP600）：敵全体の攻撃力を22%低下。敵全体の攻撃力を2ターン低下させる。必殺・終夜星葬「ノクターン・エクリプス」（MP1050）：敵全体に魔力640%の闇属性ダメージを与え、4ターン火傷と2ターン攻撃力低下を付与。</ul><div><b>カイル（ガチャ限定・最高レア）</b><ul>風狐・疾駆の爪（MP450）：敵単体に魔力325%の風属性ダメージ＋2ターン速度低下。狐の眷属召喚（MP600）：白狐と金狐を召喚。3ターン、敵全体に毎ターン魔力115%相当の追撃。自身の回避率も3ターン上昇。必殺・天狐顕現「千風・白面大行進」（MP1050）：敵全体に魔力625%の風属性ダメージ＋2ターン速度低下。さらに狐の眷属が2ターン追撃。基礎ステータス：HP12400／攻撃3600／防御2450／魔力5900。属性：風・召喚・狐。役割：召喚追撃型テクニカルアタッカー。</ul></div></div></div><div><b>🔥 ヴェルゼ・ノクス（ガチャ限定・最高レア）</b><ul>属性：闇・火・魔爪／役割：高火力アタッカー・味方防御支援。基礎ステータス：HP 11,200／攻撃 6,200／防御 2,100／魔力 5,800。紅爪・焔蝕（MP450）：敵単体に魔力360%の闇炎ダメージ。3ターン火傷、2ターン攻撃力低下。魔王の外套（MP600）：3ターン自身の攻撃力・魔力を45%上昇。味方全員に2ターン被ダメージ25%軽減の炎障壁を付与し、自身のHPを12%回復。必殺・終焉紅蓮「ノクス・インフェルノ」（MP1050）：敵全体に魔力680%の闇炎ダメージ。4ターン火傷、3ターン攻撃力低下。自身のHPを20%回復。性格：余裕たっぷりで皮肉屋。自信家だが仲間思いで、弱さを見せるのが少し苦手。</ul><div><b>アイオーン（ガチャ限定・最高レア）</b><ul>幻札・ミラージュディール（MP450）：敵単体に魔力335%の幻属性ダメージ＋2ターン混乱・命中率低下。空間奇術・猫影転移（MP600）：自身に3ターン幻影回避、味方全体の回避率を2ターン上昇。必殺・魔眼開帳「終幕のパンドラ」（MP1050）：敵全体に魔力645%の幻属性ダメージ＋3ターン混乱・2ターン弱体化。自身は2ターン幻影状態。基礎ステータス：HP11200／攻撃3300／防御1900／魔力6400。幻・空間・精神属性の妨害／魔法アタッカー型。</ul><div><b>セレス・クロノア（ガチャ限定・最高レア）</b><ul>蒼蝶・時針穿ち（MP450）：敵単体に魔力310%の時属性ダメージ＋2ターン速度低下。時蝶の守護（MP600）：味方全体のHPを魔力の12%回復し、3ターン素早さ上昇。必殺・永遠に咲く蒼き時の花（MP1050）：敵全体に魔力620%の時属性ダメージ＋3ターン速度低下、味方全体を加速。基礎ステータス：HP11800／攻撃2600／防御2100／魔力6800。時・空間・精神属性の妨害／魔法支援型。</ul></div></div></details>
-<section class="equip-shop" id="equipShop"><h3>🛒 魔法装備店</h3><p class="shop-note">討伐で集めたコインで装備を購入！キャラクターに装備するとステータスが強化されます。（所持コイン：<b id="coinCount">0</b>枚）</p><div class="gacha-box" id="gachaBox"><h3>🎰 星屑の大魔法ガチャ</h3><p class="gacha-desc">1回 10,000コイン。強力な武器・防具・装飾、回復アイテム、工房素材が出現します。キャラクターは排出されません。キャラクターを仲間にしたい場合は、下のキャラガチャを利用してください。</p><div class="gacha-action"><button id="gachaPull" type="button">✨ 1回まわす（10,000コイン）</button><button id="gachaPull10" type="button">🌟 10回まとめてまわす（100,000コイン）</button><button id="gachaPull100" type="button">🌌 100回まとめてまわす（1,000,000コイン）</button><b>所持コイン：<span id="gachaCoins">0</span></b></div><div aria-live="polite" class="gacha-result" id="gachaResult">魔法陣にコインを捧げると、運命の結果が現れる……。</div></div><div class="limited-banner" id="helBanner">
+<div><b>❄️ フリーズ｜氷属性・防御支援型／妨害アタッカー</b><ul>基礎ステータス：HP 11,200／攻撃 2,600／防御 2,800／魔力 5,200属性：氷通常スキル：氷鎖・拘束陣（MP450）— 敵全体に魔力依存ダメージ、速度低下と拘束支援スキル：絶対零壁（MP600）— 味方全員の防御力を3ターン強化必殺技：白銀断罪（MP1050）— 敵全体に大ダメージを与え、凍結役割：高い防御力と氷魔法で味方を守り、敵の行動を封じる防御支援型</ul></div><div><b>ロザリオ｜闇・木・反射回復支援型</b><ul>基礎ステータス：HP 11800／攻撃 3100／防御 2100／魔力 5100黒薔薇の誓約（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。生命収奪の祈祷（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・終焉花葬「ロザリオ・ノワール」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>サクヤ｜風・木・回復強化アタッカー</b><ul>基礎ステータス：HP 11200／攻撃 2600／防御 1950／魔力 5600花霞の癒風（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。桜影分身（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・千花天舞「桜嵐」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ココ｜土・防御支援／崩壊アタッカー</b><ul>基礎ステータス：HP 13800／攻撃 3000／防御 3300／魔力 2600大地の剛体（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。岩盤粉砕（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・天墜砕星「グランドブレイク」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ゼノ｜雷・高速クリティカルアタッカー</b><ul>基礎ステータス：HP 10600／攻撃 5900／防御 1750／魔力 3900迅雷連閃（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。雷光残像（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・神速雷帝「ライトニング・ゼロ」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ディアベル｜火・諸刃の爆炎アタッカー</b><ul>基礎ステータス：HP 10800／攻撃 5200／防御 1600／魔力 4200爆炎乱舞（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。灼熱共鳴（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・紅蓮終宴「インフェルノ」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>シビュラ｜雷・氷・全体強化／制圧型</b><ul>基礎ステータス：HP 12500／攻撃 3500／防御 2400／魔力 6500双極の勅令（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。氷雷審判（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・天律裁定「アストラル・ジャッジ」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>カフカ｜光・闇・反転／編成支援型</b><ul>基礎ステータス：HP 10800／攻撃 3200／防御 2500／魔力 6100光闇反転（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。秩序の檻（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・背理の審判「パラドクス」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>レーニア｜毒・闇・毒／回避アタッカー</b><ul>基礎ステータス：HP 9900／攻撃 2500／防御 1900／魔力 6100深毒の霧（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。幻惑魔眼（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・終毒幻葬「ミラージュ・ヴェノム」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ソウマ｜雷・風・回避／連撃アタッカー</b><ul>基礎ステータス：HP 11100／攻撃 4100／防御 2200／魔力 5000嵐雷の構え（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。策謀の一手（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・天穿迅雷「ストームレイド」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ルカ｜闇・精神・魅了／吸収型</b><ul>基礎ステータス：HP 10800／攻撃 4200／防御 1800／魔力 5600夢魔の口づけ（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。魂魄吸収（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・永夢支配「ナイトメア」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>クロノス｜時・時間操作／行動支援型</b><ul>基礎ステータス：HP 12000／攻撃 2600／防御 2300／魔力 6800時針穿ち（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。時空加速（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・因果改変「クロノ・リセット」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ヴァルド｜土・召喚・召喚／防御支援型</b><ul>基礎ステータス：HP 11600／攻撃 2900／防御 3100／魔力 4700魔獣召喚（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。大地の守護（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・冥獣王顕現「ヴァルド・レガリア」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ミドリ｜風・結界・防御／かばう型</b><ul>基礎ステータス：HP 14500／攻撃 2400／防御 4400／魔力 3900翠風結界（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。身代わりの陣（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・万象守護「エメラルド・ウォール」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>エルナ｜火・竜・火属性編成支援／強化型</b><ul>基礎ステータス：HP 12000／攻撃 3400／防御 2400／魔力 4700竜奏鼓舞（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。紅蓮の咆哮（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・焔竜協奏「フレア・シンフォニー」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>クロウ｜闇・封印・封印／妨害型</b><ul>基礎ステータス：HP 11700／攻撃 3600／防御 2600／魔力 5000影鎖封じ（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。恐怖の帳（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・終幕封印「ナイト・ロック」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>ハイネ｜闇・錬金・回復／状態異常支援型</b><ul>基礎ステータス：HP 10500／攻撃 2400／防御 2200／魔力 5900万能調合薬（MP450）：対象に魔力または攻撃依存の強力なダメージ、固有の弱体・支援効果を付与。禁忌の調合（MP600）：戦況に応じた強化・回復・妨害効果を発動。必殺・賢者の大錬成「アルケミア」（MP1050）：必殺技。敵全体に大ダメージ、キャラクター固有の追加効果を発動。</ul></div><div><b>🌑 ノクティア｜闇・火・精神属性／妨害型魔法アタッカー（ガチャ限定・最高レア）</b><ul>相手をからかう小悪魔気質だが、信頼した仲間には不器用な優しさを見せる。光と影の両方を受け入れる現実主義者。基礎ステータス：HP 11,200／攻撃 4,800／防御 2,050／魔力 6,200属性：闇・火・精神。役割：高魔力の範囲攻撃と敵弱体化を得意とする妨害アタッカー。影炎弾（MP450）：敵単体に魔力325%の闇・火属性ダメージ。3ターン火傷、2ターン攻撃力低下。星蝕の帳（MP600）：敵全体の攻撃力を22%低下。敵全体の攻撃力を2ターン低下させる。必殺・終夜星葬「ノクターン・エクリプス」（MP1050）：敵全体に魔力640%の闇属性ダメージを与え、4ターン火傷と2ターン攻撃力低下を付与。</ul><div><b>カイル（ガチャ限定・最高レア）</b><ul>風狐・疾駆の爪（MP450）：敵単体に魔力325%の風属性ダメージ＋2ターン速度低下。狐の眷属召喚（MP600）：白狐と金狐を召喚。3ターン、敵全体に毎ターン魔力115%相当の追撃。自身の回避率も3ターン上昇。必殺・天狐顕現「千風・白面大行進」（MP1050）：敵全体に魔力625%の風属性ダメージ＋2ターン速度低下。さらに狐の眷属が2ターン追撃。基礎ステータス：HP12400／攻撃3600／防御2450／魔力5900。属性：風・召喚・狐。役割：召喚追撃型テクニカルアタッカー。</ul></div></div></div><div><b>🔥 ヴェルゼ・ノクス（ガチャ限定・最高レア）</b><ul>属性：闇・火・魔爪／役割：高火力アタッカー・味方防御支援。基礎ステータス：HP 11,200／攻撃 6,200／防御 2,100／魔力 5,800。紅爪・焔蝕（MP450）：敵単体に魔力360%の闇炎ダメージ。3ターン火傷、2ターン攻撃力低下。魔王の外套（MP600）：3ターン自身の攻撃力・魔力を45%上昇。味方全員に2ターン被ダメージ25%軽減の炎障壁を付与し、自身のHPを12%回復。必殺・終焉紅蓮「ノクス・インフェルノ」（MP1050）：敵全体に魔力680%の闇炎ダメージ。4ターン火傷、3ターン攻撃力低下。自身のHPを20%回復。自信家だが仲間思いで、弱さを見せるのが少し苦手。</ul><div><b>アイオーン（ガチャ限定・最高レア）</b><ul>幻札・ミラージュディール（MP450）：敵単体に魔力335%の幻属性ダメージ＋2ターン混乱・命中率低下。空間奇術・猫影転移（MP600）：自身に3ターン幻影回避、味方全体の回避率を2ターン上昇。必殺・魔眼開帳「終幕のパンドラ」（MP1050）：敵全体に魔力645%の幻属性ダメージ＋3ターン混乱・2ターン弱体化。自身は2ターン幻影状態。基礎ステータス：HP11200／攻撃3300／防御1900／魔力6400。幻・空間・精神属性の妨害／魔法アタッカー型。</ul><div><b>セレス・クロノア（ガチャ限定・最高レア）</b><ul>蒼蝶・時針穿ち（MP450）：敵単体に魔力310%の時属性ダメージ＋2ターン速度低下。時蝶の守護（MP600）：味方全体のHPを魔力の12%回復し、3ターン素早さ上昇。必殺・永遠に咲く蒼き時の花（MP1050）：敵全体に魔力620%の時属性ダメージ＋3ターン速度低下、味方全体を加速。基礎ステータス：HP11800／攻撃2600／防御2100／魔力6800。時・空間・精神属性の妨害／魔法支援型。</ul></div></div></details>
+<section class="equip-shop" id="equipShop"><h3>🛒 魔法装備店</h3><p class="shop-note">討伐で集めたコインで装備を購入！キャラクターに装備するとステータスが強化されます。（所持コイン：<b id="coinCount">0</b>枚）</p><div class="gacha-box" id="gachaBox"><h3>🎰 星屑の大魔法ガチャ</h3><p class="gacha-desc">1回 10,000コイン。神話級0.1%・エピック0.8%に調整。レア装備、通常装備、呪い装備、回復アイテム、工房素材が出現します。キャラクターは排出されません。キャラクターを仲間にしたい場合は、下のキャラガチャを利用してください。</p><div class="gacha-action"><button id="gachaPull" type="button">✨ 1回まわす（10,000コイン）</button><button id="gachaPull10" type="button">🌟 10回まとめてまわす（100,000コイン）</button><button id="gachaPull100" type="button">🌌 100回まとめてまわす（1,000,000コイン）</button><b>所持コイン：<span id="gachaCoins">0</span></b></div><div aria-live="polite" class="gacha-result" id="gachaResult">魔法陣にコインを捧げると、運命の結果が現れる……。</div></div><div class="limited-banner" id="helBanner">
   <div class="limited-banner-heading">
     <h3>🌑🔥 期間限定ピックアップ「ノクティア」</h3>
     <p class="shop-note">星蝕の小悪魔・ノクティアに加え、風と狐の眷属を操る高等部4年のカイルが期間限定の最高レアとして登場！</p>
@@ -734,6 +736,7 @@ try {
    if(!Number.isFinite(Number(s[k]))) s[k]=initial[k];
  }
  s.day=Math.max(1,Math.floor(s.day)); s.timeIdx=Number.isInteger(s.timeIdx)&&s.timeIdx>=0&&s.timeIdx<TIMES.length?s.timeIdx:0; s.moves=Infinity; s.playerLevel=s.playerLevel||1; s.playerExp=s.playerExp||0; if(typeof s.playerName!=="string"||!s.playerName.trim()||s.playerName.trim()==="ハイネ")s.playerName="";
+ s.playerGender=(typeof s.playerGender==="string"&&["男性","女性","その他・未設定"].includes(s.playerGender))?s.playerGender:"その他・未設定";
 } catch(e) { s=cloneInitial(); }
 s.unlockedCharacters=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];s.helPity=Math.max(0,Number(s.helPity)||0);
  const $=id=>document.getElementById(id);
@@ -790,7 +793,7 @@ function act(key){
  if(key==="brew"&&s.coins<2){$("quote").textContent="コインが足りないみたい。薬草の世話か研究室の整理で集めよう。";render();return;}
  if(key==="rest" && s.energy>=100){$("quote").textContent="体力は十分に回復している。";render();return;}
  for(let k in a){if(k==="energy")s.energy=clamp(s.energy-a[k]);else if(k==="coins")s.coins=Math.max(0,s.coins+a[k]);else s[k]=clamp(s[k]+a[k]);}
- if(a.affection)addAffinity("lily",a.affection);
+ /* 会話イベントでは好感度を上げない */
  let pool=messages[key];let msg=pool[Math.floor(Math.random()*pool.length)];
  if(key==="brew"&&s.coins===0)msg+="（コインがなくなったので、明日は温室で稼ごう）";
  s.logs.push(s.day+"日目："+(s.playerName||"あなた")+"："+msg);$("quote").textContent=msg;
@@ -1118,6 +1121,28 @@ function renderGrowth(){const box=$("growthShop");if(box)box.innerHTML="";const 
 const AFFINITY_MAX=100;
 function ensureAffinityArchive(){s.affinityArchive=Array.isArray(s.affinityArchive)?s.affinityArchive:[];}
 function renderAffinityArchive(){document.querySelectorAll("#openAffinityArchive").forEach((b,i)=>{if(i>0)b.remove();});ensureAffinityArchive();const box=document.getElementById("affinityArchiveList");const page=document.getElementById("affinityArchivePage");const button=document.getElementById("openAffinityArchive");const unlocked=s.affinityArchive.length>0;if(page)page.hidden=!unlocked;if(button)button.hidden=!unlocked;if(!box)return;box.innerHTML=s.affinityArchive.slice().reverse().map(x=>`<div class="shop-item gift-item"><b>🎁 ${x.name}からの贈り物</b><div>${x.reward||"特別な贈り物"}</div></div>`).join("");}
+// 星屑の大魔法ガチャ追加装備
+const expandedGachaEquipment = [
+{id:"gacha_moonlit_rapier",name:"月光の細剣",slot:"weapon",slotName:"武器",price:0,gachaOnly:true,rarity:"rare",bonus:{"atk": 950, "magic": 520},desc:"ガチャ限定装備"},
+{id:"gacha_comet_staff",name:"彗星の魔杖",slot:"weapon",slotName:"武器",price:0,gachaOnly:true,rarity:"rare",bonus:{"magic": 1250, "mp": 900},desc:"ガチャ限定装備"},
+{id:"gacha_aquamarine_lance",name:"蒼玉の聖槍",slot:"weapon",slotName:"武器",price:0,gachaOnly:true,rarity:"rare",bonus:{"atk": 1100, "hp": 700},desc:"ガチャ限定装備"},
+{id:"gacha_witch_hat",name:"星詠みの帽子",slot:"armor",slotName:"防具",price:0,gachaOnly:true,rarity:"rare",bonus:{"def": 850, "magic": 500},desc:"ガチャ限定装備"},
+{id:"gacha_silver_mantle",name:"銀河の外套",slot:"armor",slotName:"防具",price:0,gachaOnly:true,rarity:"rare",bonus:{"def": 1050, "hp": 1200},desc:"ガチャ限定装備"},
+{id:"gacha_mana_ring",name:"大魔力の指輪",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"rare",bonus:{"magic": 900, "mp": 1200},desc:"ガチャ限定装備"},
+{id:"gacha_phoenix_blade",name:"不死鳥の焔剣",slot:"weapon",slotName:"武器",price:0,gachaOnly:true,rarity:"epic",bonus:{"atk": 3200, "magic": 1800},desc:"ガチャ限定装備"},
+{id:"gacha_void_grimoire",name:"虚空の魔導書",slot:"weapon",slotName:"武器",price:0,gachaOnly:true,rarity:"epic",bonus:{"magic": 4200, "mp": 2500},desc:"ガチャ限定装備"},
+{id:"gacha_dragon_plate",name:"古竜王の重装甲",slot:"armor",slotName:"防具",price:0,gachaOnly:true,rarity:"epic",bonus:{"def": 3600, "hp": 8000},desc:"ガチャ限定装備"},
+{id:"gacha_starlight_robe",name:"星光の聖衣",slot:"armor",slotName:"防具",price:0,gachaOnly:true,rarity:"epic",bonus:{"def": 2400, "magic": 2200, "hp": 5000},desc:"ガチャ限定装備"},
+{id:"gacha_time_pendant",name:"時空のペンダント",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"epic",bonus:{"speed": 1800, "mp": 3500},desc:"ガチャ限定装備"},
+{id:"gacha_heart_orb",name:"万象の心核",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"epic",bonus:{"hp": 6000, "magic": 3000},desc:"ガチャ限定装備"},
+{id:"gacha_creator_sword",name:"創世の神剣",slot:"weapon",slotName:"武器",price:0,gachaOnly:true,rarity:"mythic",bonus:{"atk": 12000, "magic": 8500},desc:"ガチャ限定装備"},
+{id:"gacha_eternal_staff",name:"永劫の星杖",slot:"weapon",slotName:"武器",price:0,gachaOnly:true,rarity:"mythic",bonus:{"magic": 16000, "mp": 9000},desc:"ガチャ限定装備"},
+{id:"gacha_world_armor",name:"世界樹の神鎧",slot:"armor",slotName:"防具",price:0,gachaOnly:true,rarity:"mythic",bonus:{"def": 14000, "hp": 35000},desc:"ガチャ限定装備"},
+{id:"gacha_astral_wings",name:"天星の翼衣",slot:"armor",slotName:"防具",price:0,gachaOnly:true,rarity:"mythic",bonus:{"def": 9000, "speed": 6500, "hp": 18000},desc:"ガチャ限定装備"},
+{id:"gacha_destiny_crown",name:"運命神の冠",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"mythic",bonus:{"magic": 11000, "mp": 15000},desc:"ガチャ限定装備"},
+{id:"gacha_infinity_core",name:"無限星核",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"mythic",bonus:{"hp": 22000, "atk": 5000, "magic": 7000},desc:"ガチャ限定装備"},
+];
+equipmentCatalog.push(...expandedGachaEquipment);
 function ensureEquipment(){s.equipmentOwned=Array.isArray(s.equipmentOwned)?s.equipmentOwned:[];s.equipment=s.equipment&&typeof s.equipment==="object"?s.equipment:{};s.equipmentDex=Array.isArray(s.equipmentDex)?s.equipmentDex:[];for(const id of s.equipmentOwned.concat(...Object.values(s.equipment).map(x=>Object.values(x||{}))))if(equipmentCatalog.some(x=>x.id===id)&&!s.equipmentDex.includes(id))s.equipmentDex.push(id);s.equipTarget=roster.some(c=>c.id===s.equipTarget)?s.equipTarget:(s.party?.[0]||roster[0].id);}
 function recordEquipment(id){ensureEquipment();if(equipmentCatalog.some(x=>x.id===id)&&!s.equipmentDex.includes(id))s.equipmentDex.push(id);}
 function renderEquipmentDex(){const list=$("equipmentDexList"),count=$("equipmentDexCount");if(!list)return;ensureEquipment();const found=s.equipmentDex.filter(id=>equipmentCatalog.some(x=>x.id===id));if(count)count.textContent=`${found.length} / ${equipmentCatalog.length} 種類`;const filter=$("equipmentDexFilter")?.value||"all",query=($("equipmentDexSearch")?.value||"").trim().toLowerCase();const rarityName={common:"コモン",rare:"レア",epic:"エピック",mythic:"神話級"};const rows=equipmentCatalog.filter(x=>{const owned=s.equipmentDex.includes(x.id);if(filter==="owned"&&!owned)return false;if(filter==="missing"&&owned)return false;if(["weapon","armor","charm"].includes(filter)&&x.slot!==filter)return false;if(query&&!x.name.toLowerCase().includes(query))return false;return true;});list.innerHTML=rows.map(x=>{const owned=s.equipmentDex.includes(x.id),rarity=x.rarity|| (x.id.startsWith("cursed_")?"cursed":x.drop?"rare":"common"),rarityLabel=rarityName[rarity]||(rarity==="cursed"?"呪い":"通常");return `<article class="dex-item ${owned?"":"locked"}"><b>${owned?x.name:"？？？"}</b><small>${x.slotName} ／ ${rarityLabel}</small><small class="${owned?"dex-owned":"dex-locked"}">${owned?"✓ 入手済み":"未発見"}</small>${owned?`<p>${x.desc}</p>`:"<p>入手すると詳細が解放される。</p>"}</article>`;}).join("")||'<p class="shop-note">該当する装備はありません。</p>';}
@@ -1270,12 +1295,12 @@ function gachaPull(count=1){
  };
  for(let i=0;i<count;i++){
   const r=Math.random();let msg="";
-  if(r<.02){const pool=pools.mythic;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`🌌【神話級装備】${item.name}${s.equipmentOwned.filter(x=>x===item.id).length>1?"（図鑑登録済み）":""}`;}
-  else if(r<.10){const pool=pools.epic;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`💠【エピック装備】${item.name}`;}
-  else if(r<.32){const pool=pools.rare;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`🌟【レア装備】${item.name}`;}
-  else if(r<.62){const pool=pools.common;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`⚔️【装備】${item.name}`;}
-  else if(r<.82){const pool=pools.cursed;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`☠️【呪いの装備】${item.name}`;}
-  else if(r<.97){const choices=["hp_potion","mp_potion","cleanse_potion"];const id=choices[Math.floor(Math.random()*choices.length)];s.consumables[id]=(s.consumables[id]||0)+2;msg=`🧪【回復アイテム】${({hp_potion:"ヒールポーション",mp_potion:"マナポーション",cleanse_potion:"万能解毒薬"})[id]}×2`;}
+  if(r<.001){const pool=pools.mythic;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`🌌【神話級装備】${item.name}${s.equipmentOwned.filter(x=>x===item.id).length>1?"（図鑑登録済み）":""}`;}
+  else if(r<.009){const pool=pools.epic;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`💠【エピック装備】${item.name}`;}
+  else if(r<.16){const pool=pools.rare;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`🌟【レア装備】${item.name}`;}
+  else if(r<.42){const pool=pools.common;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`⚔️【装備】${item.name}`;}
+  else if(r<.62){const pool=pools.cursed;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`☠️【呪いの装備】${item.name}`;}
+  else if(r<.94){const choices=["hp_potion","mp_potion","cleanse_potion"];const id=choices[Math.floor(Math.random()*choices.length)];s.consumables[id]=(s.consumables[id]||0)+2;msg=`🧪【回復アイテム】${({hp_potion:"ヒールポーション",mp_potion:"マナポーション",cleanse_potion:"万能解毒薬"})[id]}×2`;}
   else{s.forgeMaterials=s.forgeMaterials&&typeof s.forgeMaterials==="object"?s.forgeMaterials:{};s.forgeMaterials["装備強化粉塵"]=(Number(s.forgeMaterials["装備強化粉塵"])||0)+2;msg="⚒️【工房素材】装備強化粉塵×2";}
   {const jk=equipmentCatalog.filter(x=>x.joke&&msg.includes(x.name)).sort((a,b)=>b.name.length-a.name.length)[0];if(jk)msg+=` 😂「${jk.flavor}」`;}
   results.push(`${i+1}. ${msg}`);s.logs.push("星屑の大魔法ガチャ："+msg);
@@ -1296,7 +1321,8 @@ const sibyllaAura=(s.battle?.party||[]).some(x=>x.id==="sora");if(sibyllaAura){h
 function defaultParty(){return ["coco","akatsuki","miyu"];}
 function availablePartyRoster(){
  const unlocked=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];
- return roster.filter(c=>!LIMITED_IDS.includes(c.id)||unlocked.includes(c.id));
+ const seaIds=["sea_shark","sea_clione","sea_jelly","sea_orca","sea_octo","sea_shrimp"];
+ return roster.filter(c=>seaIds.includes(c.id)?unlocked.includes(c.id):(!LIMITED_IDS.includes(c.id)||unlocked.includes(c.id)));
 }
 function setupParty(){
  const available=availablePartyRoster();
@@ -1328,7 +1354,7 @@ function setupParty(){
 }
 function renderParty(){$("partyPreview").innerHTML=s.party.map(id=>{const c=getChar(id),st=getStats(id);return `<div class="party-card"><b>${c.name}　Lv.${st.level}</b>${affinityMarkup(id)}<small>${st.elements.join("・")}属性 / HP ${st.hp} / 攻 ${st.atk} / 防 ${st.def} / 魔 ${st.magic}</small></div>`;}).join("");const lv=s.playerLevel||1,exp=s.playerExp||0,bonus=Math.max(0,(Number(lv)||1)-1)*5;$ ("playerLevel").textContent=`あなたのレベル：Lv.${lv}　経験値：${exp}/${lv*30}　｜パーティーステータス +${bonus}%（レベルごとに+5%）`;}
 function playerGainExp(amount){s.playerLevel=s.playerLevel||1;s.playerExp=(s.playerExp||0)+amount;let ups=0;while(s.playerExp>=Math.round(30*Math.pow(s.playerLevel,1.35))){s.playerExp-=s.playerLevel*30;s.playerLevel++;ups++;}return ups;}
-function charGainExp(id,amount){const p=getProgress(id);p.exp+=amount;let ups=0;while(p.exp>=Math.round(20*Math.pow(p.level,1.35))){p.exp-=p.level*20;p.level++;ups++;}return ups;}
+function charGainExp(id,amount){const p=getProgress(id);p.exp+=Math.max(0,Number(amount)||0)*0.30;let ups=0;while(p.exp>=Math.round(50*Math.pow(p.level,1.55))){p.exp-=Math.round(50*Math.pow(p.level,1.55));p.level++;ups++;}return ups;}
 const specialAdvantage={
  "幻":["精神","封印"],"空間":["結界","召喚"],"精神":["召喚","幻"],"精霊":["魔爪","毒"],"剣":["魔爪","精神"],"竜":["氷","木"],"結界":["召喚","空間"],"召喚":["剣","精霊"],"封印":["幻","召喚"],"錬金":["毒","魔爪"],"植物":["土","水"],"重力":["風","空間"],"狐":["精神","毒"],"魔爪":["精神","剣"]
 };
@@ -1343,7 +1369,7 @@ function renderCombat(){battleBars();battleButtons();if(window.renderUniqueUltim
 function startBattle(){if(s.battle?.active)return;s.battleWins=Math.max(0,Number(s.battleWins)||0);const wins=s.battleWins,playerLv=s.playerLevel||1;
  // 低確率でボーナススライムが出現（通常敵・BOSS抽選より優先）
  const bonusRoll=Math.random();if(bonusRoll<.03){const coin=bonusRoll<.015;const special=coin?{name:"コインスライム",desc:"きらきら輝くコインスライムが現れた！倒せば大量のコインを獲得できる！",hp:1800,atk:0,coins:5000,knowledge:0,exp:8,drops:[],element:"無",tier:0,coinSlime:true}:{name:"メタルスライム",desc:"硬い金属の身体を持つメタルスライムが現れた！経験値が大量にもらえる！",hp:1800,atk:0,coins:10,knowledge:0,exp:1200,drops:[],element:"無",tier:0,metalSlime:true};const party=s.party.map(id=>{const st=getStats(id);return {id,name:getChar(id).name,hp:st.hp,maxHp:st.hp,mp:30+st.magic,maxMp:30+st.magic,status:{},hate:id==="toki"?1000:0};});s.battle={active:true,foe:{...special,hpNow:special.hp},foes:[{...special,hpNow:special.hp}],party,potions:2,turn:0};combatLog(`${special.name}が低確率で出現！ ${special.desc} 通常攻撃はほとんど通らないが、クリティカルなら一撃で倒せる！`);renderCombat();save();return;}// 討伐実績が一定以上になると、星姫ルミエラが訓練場に乱入する特別遭遇
- if(wins>=8&&Math.random()<.015){
+ if(wins>=8&&Math.random()<.06){
   const starBoss={name:"星姫の魔法使い・ルミエラ",desc:"星とハートの魔法が訓練場いっぱいに輝く！",hp:280000,atk:2100,def:1900,magic:5600,mp:18000,coins:4200,knowledge:1250,exp:4800,drops:["dark_core","obsidian_armor"],element:"光",tier:11,boss:true,allAttackImmune:false,immuneElements:[],tactic:"commander",starPrincess:true,speed:4900};
   const hpScale=1+Math.max(0,wins-8)*.035+Math.max(0,playerLv-1)*.018;
   starBoss.hp=Math.round(starBoss.hp*hpScale);starBoss.hpNow=starBoss.hp;starBoss.atk=Math.round(starBoss.atk*(1+Math.max(0,wins-8)*.018));
@@ -1422,21 +1448,21 @@ document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click"
 $("crowTalk").addEventListener("click",()=>{
  s.crowAffection=clamp((s.crowAffection||0)+1,0,99);
  const lines=["「……その本には触れるな。まだ封印が弱い」","「薬壺が必要か？　温室の素材を持ってくるといい」","「仮面のことは聞くな。……いつか話す」","「ハイネを頼む。研究室に籠もりきりで、放っておくと食事すら忘れる」"];
- const line=talkLine("crow",nextLine("crow",lines));addAffinity("crow",1);
+ const line=talkLine("crow",nextLine("crow",lines));
  $("crowText").textContent=line;s.logs.push(s.day+"日目：クロウ："+line);$("quote").textContent="鎖が静かに揺れた。クロウは少しだけこちらを向いた。";render();
 });
 
 $("lilyTalk").addEventListener("click",()=>{
- s.affection=clamp(s.affection+2);s.mood=clamp(s.mood+3);
+ s.mood=clamp(s.mood+3);
  const lines=["「……調合中。話しかけるなら、用件だけにして」","「……それ、俺のなんで触らないでほしい」","「古い錬金術書なら、そこの棚にある。……読むなら静かに」","「クロウは心配性なんだ。俺は別に、食事くらい忘れてない……たぶん」"];
  const line=talkLine("lily",nextLine("lily",lines));
  $("lilyText").textContent=line;s.logs.push(s.day+"日目：ハイネ："+line);
- if(typeof addAffinity==="function")addAffinity("lily",1);
+ /* 会話では好感度を上げない */
  $("quote").textContent="ハイネは眠たげな目をこちらに向け、小さくため息をついた。";render();
 });
 
 $("momoTalk").addEventListener("click",()=>{
- s.affection=clamp(s.affection+2);s.mood=clamp(s.mood+5);
+ s.mood=clamp(s.mood+5);
  const lines=["「ハイネ先輩って、研究に夢中になると周りが見えなくなるよね」","「この花、あなたにあげる。大事にしてね？」","「クロウさん、怖そうだけど……実は優しいのかな？」","「今日はいっぱいお話ししよ。まだ帰りたくないな」"];
  const line=nextLine("momo",lines);
  $("momoText").textContent=line;s.logs.push(s.day+"日目：ユズリハ："+line);
@@ -1485,10 +1511,12 @@ function maxAffinityLine(id,name,lines){
 function companionTalk({id,name,cost=6,affection=2,mood=3,magic=0,knowledge=0,lines,quote}){
  const text=$(id+"Text");
  // 会話は何度でも可能（行動回数・体力は消費しない）
- s.affection=clamp(s.affection+affection);addAffinity(id,affection);s.mood=clamp(s.mood+mood);
+ s.mood=clamp(s.mood+mood);
  if(magic) s.magic=clamp(s.magic+magic);
  if(knowledge) s.knowledge=clamp(s.knowledge+knowledge);
- const line=getAffinityRaw(id)>=AFFINITY_MAX?maxAffinityLine(id,name,lines):talkLine(id,nextLine(id,lines));
+ let line=getAffinityRaw(id)>=AFFINITY_MAX?maxAffinityLine(id,name,lines):talkLine(id,nextLine(id,lines));
+ const playerName=(s.playerName||"").trim();
+ if(playerName){const polite=["leon","lucrezia","nereo","kyle","verze","chronos","aion","sea_clione","sea_jelly"];const suffix=polite.includes(id)?"さん":"";const addressed=playerName+suffix;line=line.replace(/あなた/g,addressed).replace(/君/g,addressed);}
  text.textContent=line;s.logs.push(s.day+"日目："+name+"："+line);
  $("quote").textContent=quote;render();
 }
@@ -1882,7 +1910,7 @@ const who=$("ftWho");
 function getAffinityRaw(id){s.charAffection=s.charAffection&&typeof s.charAffection==="object"?s.charAffection:{};return clamp(Number(s.charAffection[id])||0,0,100);}
 function getAffinity(id){return Math.floor(getAffinityRaw(id));}
 // 好感度は上がりにくい設計：基本の上昇量を約0.3倍にし、好感度が高いほどさらに上がりにくくなる（小数で蓄積）
-function addAffinity(id,amount){const r=getAffinityRaw(id);s.charAffection[id]=clamp(r+Math.max(0,Number(amount)||0)*0.08*(1-r/140),0,100);}
+function addAffinity(id,amount){const r=getAffinityRaw(id);s.charAffection[id]=clamp(r+Math.max(0,Number(amount)||0)*0.025*(1-r/140),0,100);}
 function affinityTier(id){const n=getAffinity(id);return n>=70?3:n>=40?2:n>=15?1:0;}
 const TIER_V={
  shy:[["「……最近、お前が来るの、嫌じゃなくなってきた」","「……別に、待ってたわけじゃないけど」"],["「……お前の足音、もう覚えた。どうでもいいけど」","「新しい調合、最初に見せてもいい。……気が向いたらな」"],["「……お前がいると、研究室が静かじゃなくなる。悪くない」","「……隣、空いてる。座れば」"]],
@@ -2258,15 +2286,18 @@ $("nameForm").addEventListener("submit",e=>{
  e.preventDefault();
  const entered=$("playerNameInput").value.trim().slice(0,12);
  if(!entered)return;
- s.playerName=entered;save();$("nameGate").classList.remove("show");
+ s.playerName=entered;s.playerGender=$("playerGenderInput")?.value||s.playerGender||"その他・未設定";save();$("nameGate").classList.remove("show");
  $("quote").textContent=entered+"として、星灯りの魔法図書館での生活が始まった。";
  s.logs.push(entered+"として図書館での生活が始まった。");render();
 });
 function showNameGate(){
- $("nameGate").classList.add("show");
+ $("nameTitle").textContent=s.playerName?"✏️ プレイヤー設定":"✨ 図書館へようこそ";
  $("playerNameInput").value=s.playerName||"";
+ if($("playerGenderInput"))$("playerGenderInput").value=s.playerGender||"その他・未設定";
+ $("nameGate").classList.add("show");
  $("playerNameInput").focus();
 }
+$("openPlayerSettings")?.addEventListener("click",showNameGate);
 if(s.timeIdx>0)$("quote").textContent=TIME_QUOTES[s.timeIdx]+"今日も仲間たちとの時間が流れていく。";
 render();
 if(typeof renderAffinityArchive==="function")renderAffinityArchive();
@@ -2474,7 +2505,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
  const bossBtn=document.getElementById('enterAlchemyBoss');
  const clearText=document.getElementById('alchemyClearText');
- function updateAlchemyRoom(){if(clearText)clearText.textContent=s.alchemyBossDefeated?'｜討伐済み：双子は炉心から解放された。再戦可能':'';}
+ function updateAlchemyRoom(){const wins=Number(s.bossVictoryCounts?.twins)||Number(s.specialDefeats?.twins)||0;if(clearText)clearText.textContent=(s.alchemyBossDefeated?'｜討伐済み：双子は炉心から解放された。再戦可能':'')+'｜撃破回数：'+wins+'回';}
  updateAlchemyRoom();
  if(bossBtn)bossBtn.addEventListener('click',startAlchemyBoss);
  function startAlchemyBoss(){
@@ -2556,7 +2587,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  ];
  mythicVaultGear.forEach(x=>{if(!equipmentCatalog.some(y=>y.id===x.id))equipmentCatalog.push(x);});
  const vault=$p('permafrostVault'),vaultButton=$p('permafrostVaultEnter'),vaultContents=$p('permafrostVaultContents'),vaultStatus=$p('permafrostVaultStatus'),vaultItems=$p('permafrostVaultItems'),vaultClaim=$p('permafrostVaultClaim');
- function renderVault(){if(!vault)return;const unlocked=!!s.permafrostBossDefeated;const claimed=!!s.permafrostVaultClaimed;if(vaultButton){vaultButton.disabled=!unlocked;vaultButton.textContent=!unlocked?'🔒 宝物庫は未解放':(claimed?'🏛️ 宝物庫を開く（装備受領済み）':'🏛️ 宝物庫へ入る');}if(vaultStatus)vaultStatus.textContent=!unlocked?'氷冠の皇子を倒すと、宝物庫の扉が開く。':(claimed?'宝物庫は解放済み。神話級装備はすべて受け取り済み。':'皇子討伐を確認。宝物庫の扉が開いている！');if(vaultItems)vaultItems.innerHTML=mythicVaultGear.map(x=>`<div class="permafrost-tile"><b>🌌 ${x.name}</b><br>${x.desc}</div>`).join('');if(vaultClaim){vaultClaim.disabled=!unlocked||claimed;vaultClaim.textContent=claimed?'受け取り済み':'✨ 三つの宝箱を開けて装備を受け取る';}}
+ function renderVault(){if(!vault)return;const unlocked=!!s.permafrostBossDefeated;const claimed=!!s.permafrostVaultClaimed;if(vaultButton){vaultButton.disabled=!unlocked;vaultButton.textContent=!unlocked?'🔒 宝物庫は未解放':(claimed?'🏛️ 宝物庫を開く（装備受領済み）':'🏛️ 宝物庫へ入る');}if(vaultStatus)vaultStatus.textContent=!unlocked?'氷冠の皇子を倒すと、宝物庫の扉が開く。':(claimed?'宝物庫は解放済み。神話級装備はすべて受け取り済み。':'皇子討伐を確認。宝物庫の扉が開いている！');if(vaultItems){vaultItems.innerHTML=mythicVaultGear.map(x=>`<div class="permafrost-tile"><b>🌌 ${x.name}</b><br>${x.desc}</div>`).join('');vaultItems.hidden=claimed;}if(vaultClaim){vaultClaim.disabled=!unlocked||claimed;vaultClaim.hidden=claimed;vaultClaim.textContent=claimed?'受け取り済み':'✨ 三つの宝箱を開けて装備を受け取る';}}
  vaultButton?.addEventListener('click',()=>{if(!s.permafrostBossDefeated)return;if(vaultContents)vaultContents.hidden=!vaultContents.hidden;renderVault();});
  vaultClaim?.addEventListener('click',()=>{if(!s.permafrostBossDefeated||s.permafrostVaultClaimed)return;ensureEquipment();const gained=[];mythicVaultGear.forEach(item=>{if(!s.equipmentOwned.includes(item.id)){s.equipmentOwned.push(item.id);recordEquipment(item.id);gained.push(item.name);}});s.permafrostVaultClaimed=true;combatLog('🏛️ 帝国の神話級宝物庫を開封！ '+gained.join('／')+' を獲得した！');if(typeof renderShop==='function')renderShop();renderVault();save();});
  const originalStats=getStats;
@@ -2844,6 +2875,12 @@ document.addEventListener('click', function(event) {
     const own=$('ownedEquipment');if(own&&!$('bulkSellCount'))own.insertAdjacentHTML('beforeend','<p class="craft-note" id="bulkSellCount">一括売却では装備中の品を除外します。</p>');
   }
   function hasCost(cost){return Object.entries(cost).every(([k,v])=>(s.craftMaterials[k]||0)>=v);}
+  // 海底王国の水属性装備レシピを工房カタログへ追加
+  recipes.push(
+    {id:'sea_craft_trident',type:'smith',name:'蒼海竜王の三叉槍',desc:'深海の竜王の力を宿す水属性武器。',cost:{'深海鋼':8,'潮騒の強化珊瑚':6,'蒼海の魔石':4,'真珠貝':5},gear:'sea_craft_trident',effect:'攻撃・魔力を大幅強化'},
+    {id:'sea_craft_armor',type:'smith',name:'深淵海神の鎧',desc:'深海の圧力を受け流す水属性防具。',cost:{'深海鋼':7,'深海の覚醒真珠':6,'蒼海の魔石':5,'海藻':8},gear:'sea_craft_armor',effect:'HP・防御を大幅強化'},
+    {id:'sea_craft_charm',type:'smith',name:'万潮の王珠',desc:'潮流を操る水属性の装飾品。',cost:{'深海の覚醒真珠':8,'蒼海の魔石':7,'真珠貝':10,'深海鋼':3},gear:'sea_craft_charm',effect:'HP・攻撃・魔力を強化'}
+  );
   const lessonCourses=[
     {id:'basic_cooking',name:'🍲 料理基礎',desc:'薬草とキノコの扱い方を学ぶ。',recipe:'meal_herb',materials:{'薬草':2,'月光キノコ':1}},
     {id:'dragon_cooking',name:'🔥 料理応用',desc:'魔獣素材を使った滋養料理を学ぶ。',recipe:'meal_dragon',materials:{'魔獣の牙':2,'薬草':1}},
@@ -2884,7 +2921,7 @@ document.addEventListener('click', function(event) {
   }
   function renderLessons(){
     const host=$('lessonCourses');if(!host)return;
-    host.innerHTML=lessonCourses.map(c=>{const done=s.lessonCompleted.includes(c.id);return `<article class="craft-card"><b>${c.name}</b><p>${c.desc}<br>修了報酬：${recipes.find(r=>r.id===c.recipe)?.name||'レシピ'}</p><button type="button" data-lesson="${c.id}" ${done?'disabled':''}>${done?'受講済み':'授業を受ける（体力12）'}</button></article>`;}).join('');
+    const available=lessonCourses.filter(c=>!s.lessonCompleted.includes(c.id));host.innerHTML=available.length?available.map(c=>`<article class="craft-card"><b>${c.name}</b><p>${c.desc}<br>修了報酬：${recipes.find(r=>r.id===c.recipe)?.name||'レシピ'}</p><button type="button" data-lesson="${c.id}">授業を受ける（体力12）</button></article>`).join(''):'<p class="craft-note">🎓 すべての授業を修了しました！</p>';
   }
   function recipesCatalogName(id){
     const known=recipes.find(r=>r.id===id);
@@ -3016,6 +3053,8 @@ document.addEventListener('click', function(event) {
     renderCraft();renderSell();renderBag();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  // v8 bridge: expose the crafting closure's live catalog and render hooks to later addons.
+  window.__v8CraftApi={recipes,getRenderBag:()=>renderBag,setRenderBag:fn=>{renderBag=fn;},getRenderCraft:()=>renderCraft,getCraft:()=>craft,setCraft:fn=>{craft=fn;},hasCost};
 })();
 </script>
 
@@ -3188,6 +3227,8 @@ document.addEventListener('click', function(event) {
  #storyArchiveAddon .story-card p{white-space:pre-wrap;line-height:1.8}
  #storyArchiveAddon .story-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
  #storyArchiveAddon .story-muted{opacity:.72;font-size:.9em}
+ #storyArchiveAddon .story-dex-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+ #storyArchiveAddon .story-dex-grid.is-hidden{display:none!important}
  #storyArchiveAddon [hidden]{display:none!important}
  `;
  document.head.appendChild(style);
@@ -3199,8 +3240,9 @@ document.addEventListener('click', function(event) {
   <button type="button" data-story-tab="main">📖 メインストーリー</button>
   <button type="button" data-story-tab="side">✨ サイドストーリー</button>
   <button type="button" data-story-tab="dex">📚 キャラクター図鑑</button>
+  <button type="button" data-story-tab="read">📕 読了済み</button>
  </div>
- <div id="storyMain" class="story-pane"></div><div id="storySide" class="story-pane" hidden></div><div id="storyDex" class="story-pane" hidden></div>
+ <div id="storyMain" class="story-pane"></div><div id="storySide" class="story-pane" hidden></div><div id="storyDex" class="story-pane" hidden></div><div id="storyRead" class="story-pane" hidden></div>
  <div id="storyReader" class="story-card" hidden><h3 id="storyReaderTitle"></h3><p id="storyReaderText"></p><button type="button" id="storyReaderClose">閉じる</button></div>`;
  const host=document.querySelector('main')||document.body;host.appendChild(root);
  const equipmentDexButton=document.getElementById('toggleEquipmentDex');
@@ -3216,7 +3258,7 @@ document.addEventListener('click', function(event) {
   {id:'m4',title:'第四章 星の下の誓い',need:15,text:'幾度もの探索を経て、仲間たちは互いの癖も弱さも知るようになった。\\n勝利の喜びも、敗北の悔しさも分け合える。それは魔法の強さとは違う、確かな力だった。\\n星明かりの下、あなたたちはこの場所と仲間を守り続けると誓う。'}
  ];
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function state(){s.storyArchive=s.storyArchive&&typeof s.storyArchive==='object'?s.storyArchive:{main:[],side:[]};s.storyArchive.main=Array.isArray(s.storyArchive.main)?s.storyArchive.main:[];s.storyArchive.side=Array.isArray(s.storyArchive.side)?s.storyArchive.side:[];s.storyArchive.characters=s.storyArchive.characters&&typeof s.storyArchive.characters==='object'?s.storyArchive.characters:{};}
+ function state(){s.storyArchive=s.storyArchive&&typeof s.storyArchive==='object'?s.storyArchive:{main:[],side:[]};s.storyArchive.main=Array.isArray(s.storyArchive.main)?s.storyArchive.main:[];s.storyArchive.side=Array.isArray(s.storyArchive.side)?s.storyArchive.side:[];s.storyArchive.readMain=Array.isArray(s.storyArchive.readMain)?s.storyArchive.readMain:[];s.storyArchive.readSide=Array.isArray(s.storyArchive.readSide)?s.storyArchive.readSide:[];s.storyArchive.dexHidden=!!s.storyArchive.dexHidden;s.storyArchive.characters=s.storyArchive.characters&&typeof s.storyArchive.characters==='object'?s.storyArchive.characters:{};}
  function affection(id){try{return typeof getAffinity==='function'?getAffinity(id):0}catch(e){return 0}}
  function unlocked(id){return (s.unlockedCharacters||[]).includes(id)|| (s.party||[]).includes(id)||id==='lily'||id==='crow';}
  function sideItems(){
@@ -3229,23 +3271,27 @@ document.addEventListener('click', function(event) {
   for(const [id,b] of Object.entries(s.storyArchive.bossStories||{})){items.push({id,title:b.title,text:b.text,why:'BOSS撃破で解放'});}
   return items;
  }
- function openReader(title,text){$('storyReaderTitle').textContent=title;$('storyReaderText').textContent=text;$('storyReader').hidden=false;$('storyReader').scrollIntoView({behavior:'smooth',block:'nearest'});}
+ function openReader(title,text){$('storyReaderTitle').textContent=String(title??'').replace(/\\n/g,'\n');$('storyReaderText').textContent=String(text??'').replace(/\\n/g,'\n');$('storyReader').hidden=false;$('storyReader').scrollIntoView({behavior:'smooth',block:'nearest'});}
  function render(){
   state();
   const wins=Number(s.battleWins)||0;
   const main=$('storyMain');
-  main.innerHTML=mainChapters.map(ch=>{const open=wins>=ch.need;return `<div class="story-card"><b>${esc(ch.title)}</b><p class="story-muted">${open?'解放済み':`探索勝利 ${ch.need}回で解放（現在 ${wins}回）`}</p><button type="button" data-read-main="${ch.id}" ${open?'':'disabled'}>読む</button></div>`}).join('');
-  const sides=sideItems();
+  main.innerHTML=mainChapters.filter(ch=>!s.storyArchive.readMain.includes(ch.id)).map(ch=>{const open=wins>=ch.need;return `<div class="story-card"><b>${esc(ch.title)}</b><p class="story-muted">${open?'解放済み':`探索勝利 ${ch.need}回で解放（現在 ${wins}回）`}</p><button type="button" data-read-main="${ch.id}" ${open?'':'disabled'}>読む</button></div>`}).join('')||'<p>未読のメインストーリーはありません。</p>';
+  const sides=sideItems().filter(x=>!s.storyArchive.readSide.includes(x.id));
   main.dataset.count=String(mainChapters.filter(x=>wins>=x.need).length);
-  $('storySide').innerHTML=sides.length?sides.map(x=>`<div class="story-card"><b>${esc(x.title)}</b><p class="story-muted">${esc(x.why)}</p><button type="button" data-read-side="${esc(x.id)}">読む</button></div>`).join(''):'<p>キャラクター加入、または好感度15到達でサイドストーリーが解放されます。BOSSを倒すとボス討伐エピソードも追加されます。</p>';
+  $('storySide').innerHTML=sides.length?sides.map(x=>`<div class="story-card"><b>${esc(x.title)}</b><p class="story-muted">${esc(x.why)}</p><button type="button" data-read-side="${esc(x.id)}">読む</button></div>`).join(''):'<p>未読のサイドストーリーはありません。キャラクター加入や好感度上昇、BOSS撃破で新しい物語が解放されます。</p>';
   const chars=(typeof CAST!=='undefined'?CAST:[]);
-  $('storyDex').innerHTML='<div class="story-grid">'+chars.map(c=>`<div class="story-card"><b>${esc(c.n)}</b><p>${esc(c.t)}</p><p class="story-muted">${unlocked(c.id)?'加入済み':'未加入'} ／ 好感度 ${Math.floor(affection(c.id))}</p><p>${esc((Array.isArray(c.tp?.[1])?c.tp[1][0]:'プロフィール情報を調査中。'))}</p><button type="button" data-char-info="${esc(c.id)}">詳しいプロフィール</button></div>`).join('')+'</div>';
+  $('storyDex').innerHTML='<div class="story-dex-tools"><button type="button" id="toggleCharacterDex">'+(s.storyArchive.dexHidden?'図鑑を表示する':'図鑑を非表示にする')+'</button><span class="story-muted">表示状態はセーブデータに保存されます。</span></div><div class="story-grid story-dex-grid '+(s.storyArchive.dexHidden?'is-hidden':'')+'">'+chars.map(c=>`<div class="story-card"><b>${esc(c.n)}</b><p>${esc(c.t)}</p><p class="story-muted">${unlocked(c.id)?'加入済み':'未加入'} ／ 好感度 ${Math.floor(affection(c.id))}</p><p>${esc((Array.isArray(c.tp?.[1])?c.tp[1][0]:'プロフィール情報を調査中。'))}</p><button type="button" data-char-info="${esc(c.id)}">詳しいプロフィール</button></div>`).join('')+'</div>';
+  const readEntries=[...mainChapters.filter(ch=>s.storyArchive.readMain.includes(ch.id)).map(ch=>({kind:'main',id:ch.id,title:ch.title,text:ch.text})),...sideItems().filter(x=>s.storyArchive.readSide.includes(x.id)).map(x=>({...x,kind:'side'}))];
+  $('storyRead').innerHTML=readEntries.length?readEntries.map(x=>`<div class="story-card"><b>${esc(x.title)}</b><p class="story-muted">${x.kind==='main'?'メインストーリー':'サイドストーリー'}・読了済み</p><button type="button" data-reread="${esc(x.kind+':'+x.id)}">読み返す</button></div>`).join(''):'<p>読了済みの物語はまだありません。読み終えたストーリーはここに保管されます。</p>';
   save();
  }
  root.addEventListener('click',e=>{
-  const tab=e.target.closest('[data-story-tab]');if(tab){for(const id of ['main','side','dex'])$('story'+id[0].toUpperCase()+id.slice(1)).hidden=id!==tab.dataset.storyTab;return;}
-  const m=e.target.closest('[data-read-main]');if(m){const ch=mainChapters.find(x=>x.id===m.dataset.readMain);if(ch)openReader(ch.title,ch.text);return;}
-  const sd=e.target.closest('[data-read-side]');if(sd){const x=sideItems().find(y=>y.id===sd.dataset.readSide);if(x)openReader(x.title,x.text);return;}
+  const tab=e.target.closest('[data-story-tab]');if(tab){for(const id of ['main','side','dex','read'])$('story'+id[0].toUpperCase()+id.slice(1)).hidden=id!==tab.dataset.storyTab;return;}
+  const dexToggle=e.target.closest('#toggleCharacterDex');if(dexToggle){state();s.storyArchive.dexHidden=!s.storyArchive.dexHidden;render();return;}
+  const m=e.target.closest('[data-read-main]');if(m){const ch=mainChapters.find(x=>x.id===m.dataset.readMain);if(ch){openReader(ch.title,ch.text);if(!s.storyArchive.readMain.includes(ch.id))s.storyArchive.readMain.push(ch.id);render();}return;}
+  const sd=e.target.closest('[data-read-side]');if(sd){const x=sideItems().find(y=>y.id===sd.dataset.readSide);if(x){openReader(x.title,x.text);if(!s.storyArchive.readSide.includes(x.id))s.storyArchive.readSide.push(x.id);render();}return;}
+  const rr=e.target.closest('[data-reread]');if(rr){const [kind,id]=rr.dataset.reread.split(':');const ch=kind==='main'?mainChapters.find(x=>x.id===id):sideItems().find(x=>x.id===id);if(ch)openReader(ch.title,ch.text);return;}
   const ci=e.target.closest('[data-char-info]');if(ci){const c=CAST.find(x=>x.id===ci.dataset.charInfo);if(c)openReader(c.n+' — キャラクタープロフィール',`名前：${c.n}\\n所属・肩書き：${c.t}\\n性格傾向：${c.v}\\n属性：${(typeof getElements==='function'?getElements(c.id):[]).join('・')||'未登録'}\\n好感度：${Math.floor(affection(c.id))}\\n加入状況：${unlocked(c.id)?'加入済み':'未加入'}\\n\\n人物メモ・台詞：\\n${Array.isArray(c.tp?.[1])?c.tp[1].join('\\n'):'詳細情報は今後の物語で明らかになる。'}`);return;}
  });
  $('storyReaderClose').addEventListener('click',()=>$('storyReader').hidden=true);
@@ -3446,7 +3492,8 @@ const oldBars=battleBars;battleBars=function(){oldBars();const b=s.battle;if(!b?
 const oldAct=actWithUnit;actWithUnit=function(i,skill=false){const u=s.battle?.party?.[i];if(s.activeArea==="sea"&&s.battle?.active&&u&&getElements(u.id)[0]==="火"){combatLog(`${u.name}の火属性攻撃は海底王国の水の結界に阻まれた！`);enemyTurn();renderCombat();save();return;}return oldAct(i,skill);};
 const oldEnhanced=useEnhancedSkill;useEnhancedSkill=function(i,slot){const u=s.battle?.party?.[i];if(s.activeArea==="sea"&&s.battle?.active&&u&&getElements(u.id)[0]==="火"&&slot!==2){combatLog(`${u.name}の火属性攻撃は海底王国の水の結界に阻まれた！`);enemyTurn();renderCombat();render();save();return;}return oldEnhanced(i,slot);};
 const oldSkill=useNewSkill;useNewSkill=function(i,kind){if(!/^sea_/.test(kind))return oldSkill(i,kind);const b=s.battle,u=b?.party?.[i];if(!b?.active||!u||u.hp<=0)return;const cost=kind.endsWith("1")?450:kind.endsWith("2")?600:1050;if(u.mp<cost)return;u.mp-=cost;const foes=(b.foes||[b.foe]).filter(f=>f.hpNow>0),allies=b.party.filter(x=>x.hp>0),st=getStats(u.id),id=u.id;let total=0,msg="";if(kind.endsWith("1")){const f=foes[0];if(f){const d=Math.round((st.magic+st.atk)*1.35);f.hpNow=Math.max(0,f.hpNow-d);msg=`${u.name}の専用技！${f.name}に${d}ダメージ！`;}}else if(kind.endsWith("2")){if(id==="sea_clione"||id==="sea_jelly"){for(const x of allies)x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.16));msg=`${u.name}の守護技！味方全体のHPを16%回復！`;}else{for(const x of allies){x.status=x.status||{};x.status.seaGuard=2;}msg=`${u.name}の守護技！味方全体の防御を2ターン強化！`;}}else{for(const f of foes){const d=Math.round(st.magic*6.4+st.atk*1.2);f.hpNow=Math.max(0,f.hpNow-d);total+=d;}if(id==="sea_jelly"||id==="sea_octo")for(const f of foes)f.bound=Math.max(f.bound||0,2);if(id==="sea_shrimp")for(const x of allies){x.status=x.status||{};x.status.seaHaste=2;}msg=`${u.name}の必殺技！！敵全体に${total}ダメージ！`;}combatLog(msg);if(!foes.some(f=>f.hpNow>0))finishVictory();else enemyTurn();renderCombat();render();save();};
-for(const c of seaChars){roster.push({id:c.id,name:c.name,title:c.title});battleStats[c.id]=c.base;characterElements[c.id]=["水"];LIMITED_IDS.push(c.id);LATEST_SKILLS[c.id]=c.skills;}
+for(const c of seaChars){roster.push({id:c.id,name:c.name,title:c.title});battleStats[c.id]=c.base;characterElements[c.id]=["水"];LATEST_SKILLS[c.id]=c.skills;}
+if(typeof setupParty==="function")setupParty();
 for(const id of ["sea_tide_spear","sea_coral_robe","sea_pearl_charm"]){if(!equipmentCatalog.some(x=>x.id===id)){const x=id==="sea_tide_spear"?{id,name:"潮騒の三叉槍",slot:"weapon",slotName:"武器",price:0,bonus:{atk:260,magic:180},desc:"水属性装備／攻撃+260・魔力+180"}:id==="sea_coral_robe"?{id,name:"深海珊瑚のローブ",slot:"armor",slotName:"防具",price:0,bonus:{hp:1800,def:240,magic:100},desc:"水属性装備／HP+1800・防御+240"}:{id,name:"蒼真珠の首飾り",slot:"charm",slotName:"装飾",price:0,bonus:{hp:700,atk:100,magic:220},desc:"水属性装備／HP+700・魔力+220"};x.rarity="epic";equipmentCatalog.push(x);}}
 document.getElementById("seaExploreBtn")?.addEventListener("click",()=>{s.activeArea="sea";say("seaKingdomStatus","海底王国を探索中。通常魔物が中心で、王国の住人は稀に出現します。");seaBattle();const scrollBattle=()=>{const panel=document.getElementById("battlePanel");if(!panel)return;panel.style.scrollMarginTop="18px";panel.scrollIntoView({behavior:"smooth",block:"start",inline:"nearest"});let parent=panel.parentElement;while(parent&&parent!==document.body&&parent!==document.documentElement){const cs=getComputedStyle(parent);if((/(auto|scroll|overlay)/.test(cs.overflowY)||parent.scrollHeight>parent.clientHeight+80)&&parent.clientHeight>0){const top=panel.getBoundingClientRect().top-parent.getBoundingClientRect().top+parent.scrollTop-16;parent.scrollTo({top,behavior:"smooth"});break;}parent=parent.parentElement;}if(window.scrollY>0||panel.getBoundingClientRect().top>window.innerHeight||panel.getBoundingClientRect().top<0){const top=panel.getBoundingClientRect().top+window.scrollY-16;window.scrollTo({top,behavior:"smooth"});}};requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(scrollBattle,120)));setTimeout(scrollBattle,420);});
 document.getElementById("seaLeaveBtn")?.addEventListener("click",()=>{s.activeArea="normal";say("seaKingdomStatus","通常エリアに戻りました。");combatLog("海底王国から通常エリアへ戻った。");save();});
@@ -3506,4 +3553,273 @@ ensureSea();renderSea();
 })();
 </script>
 
+
+<script id="sea-kingdom-expansion-fix-v3">
+(()=>{
+ if(window.__seaKingdomExpansionV3)return;window.__seaKingdomExpansionV3=true;
+ const residents=[
+  {id:'sea_shark',n:'アズール・レイフィン',t:'蒼牙の深海騎士・水属性',v:'cool',tp:[/アズール|鮫|サメ|深海|蒼牙|潮流/,['「深海の秩序を乱す者は、僕が止める」','「潮の流れを読めば、勝機は見える」','「君の背中は、蒼海の牙で守ろう」']]},
+  {id:'sea_clione',n:'ルカ・アクアリス',t:'天海のクリオネ・水属性',v:'gentle',tp:[/ルカ・アクアリス|クリオネ|天海|海/,['「海の底にも、星のような光はあるんだよ」','「焦らなくていいよ。ゆっくり進もう」','「この羽衣で、みんなを包んであげるね」']]},
+  {id:'sea_jelly',n:'ミレイ・ジェリーナ',t:'月雫のクラゲ姫・水属性',v:'gentle',tp:[/ミレイ|クラゲ|月雫|海/,['「ふわふわ漂うのって、気持ちいいでしょう？」','「痺れちゃう前に、私の後ろに隠れてね」','「月の雫が、あなたの道を照らしますように」']]},
+  {id:'sea_orca',n:'カイ・オルカ',t:'黒潮の王鯱・水属性',v:'proud',tp:[/カイ・オルカ|シャチ|王鯱|黒潮|海/,['「王鯱の名に懸けて、仲間は守り抜く！」','「黒潮の轟きに耐えられるか？」','「お前となら、どんな深海でも進めそうだ」']]},
+  {id:'sea_octo',n:'ノクス・オクト',t:'深淵の八腕策士・水属性',v:'cool',tp:[/ノクス|タコ|八腕|深淵|海/,['「八本の腕で、戦場のすべてを支配しよう」','「策は整った。あとは君が動くだけだ」','「深淵は恐れるものではない。利用するものだ」']]},
+  {id:'sea_shrimp',n:'エビィ・コーラル',t:'紅珊瑚の疾風・水属性',v:'cheer',tp:[/エビィ|エビ|珊瑚|疾風|海/,['「えへへっ、海の中なら誰にも負けないよ！」','「珊瑚の道を駆け抜けよう！」','「次はあたしが先陣を切るね！」']]}
+ ];
+ // Add the six residents to the canonical character registry used by the character encyclopedia and awakening altar.
+ for(const c of residents){if(!CAST.some(x=>x.id===c.id))CAST.push(c);if(!roster.some(x=>x.id===c.id))roster.push({id:c.id,name:c.n,title:c.t});if(typeof battleStats==='object'&&!battleStats[c.id])battleStats[c.id]=({sea_shark:['水',151200,45900,28800,35100],sea_clione:['水',127800,29700,26100,53100],sea_jelly:['水',121500,26100,22500,58500],sea_orca:['水',172800,54900,38700,25200],sea_octo:['水',135900,32400,27900,55800],sea_shrimp:['水',131400,50400,24300,36900]})[c.id];if(typeof characterElements==='object')characterElements[c.id]=['水'];}
+ s.unlockedCharacters=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];
+ // Include existing owners in the character encyclopedia state and refresh awakening selector.
+ s.storyArchive=s.storyArchive&&typeof s.storyArchive==='object'?s.storyArchive:{};s.storyArchive.characters=s.storyArchive.characters&&typeof s.storyArchive.characters==='object'?s.storyArchive.characters:{};
+ for(const c of residents)if(s.unlockedCharacters.includes(c.id))s.storyArchive.characters[c.id]={...(s.storyArchive.characters[c.id]||{}),recruited:true};
+ // Add a dedicated conversation area for recruited sea residents, with working dialogue buttons.
+ const talkHost=document.querySelector('#storyArchiveAddon')||document.querySelector('main')||document.body;
+ let talk=document.getElementById('seaResidentTalk');if(!talk){talk=document.createElement('section');talk.id='seaResidentTalk';talk.className='sea-rule';talk.innerHTML='<h3>💬 海底王国の仲間に話しかける</h3><p>仲間になった海底王国の住人と会話できます。</p><div id="seaResidentTalkList" class="sea-grid"></div>';talkHost.appendChild(talk);}
+ const seaTalkStyle=document.createElement('style');seaTalkStyle.textContent='.sea-resident-talk-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:start}.sea-resident-talk-image{width:112px;height:132px;object-fit:cover;object-position:center 18%;border-radius:10px;display:block}@media(max-width:560px){.sea-resident-talk-card{grid-template-columns:88px minmax(0,1fr)}.sea-resident-talk-image{width:88px;height:112px}}';document.head.appendChild(seaTalkStyle);
+ const residentImages=[...document.querySelectorAll('.sea-card img')].slice(0,6).map(img=>img.currentSrc||img.src);
+ const renderSeaTalk=()=>{const box=document.getElementById('seaResidentTalkList');if(!box)return;const owned=residents.filter(c=>s.unlockedCharacters.includes(c.id));box.innerHTML=owned.length?owned.map(c=>{const idx=residents.findIndex(x=>x.id===c.id);const image=residentImages[idx]||'';return `<article class="sea-card sea-resident-talk-card"><img class="sea-resident-talk-image" src="${image}" alt="${c.n}" loading="lazy"><div><b>${c.n}</b><small>${c.t}</small><p id="${c.id}_talk_line">${c.tp[1][0]}</p><button type="button" data-sea-talk="${c.id}">💬 ${c.n}に話しかける</button></div></article>`;}).join(''):'<p>海底王国の住人を仲間にすると、ここに会話ボタンが表示されます。</p>';};
+ talk.addEventListener('click',e=>{const b=e.target.closest('[data-sea-talk]');if(!b)return;const c=residents.find(x=>x.id===b.dataset.seaTalk);if(!c||!s.unlockedCharacters.includes(c.id))return;const line=c.tp[1][Math.floor(Math.random()*c.tp[1].length)];const out=document.getElementById(c.id+'_talk_line');if(out)out.textContent=line;/* 会話では好感度を上げない */save();});
+ const oldRenderSeaTalk=renderSea;if(typeof render==='function'&&!render.__seaTalkWrapped){const old=render;const w=function(){old.apply(this,arguments);renderSeaTalk();};w.__seaTalkWrapped=true;window.render=w;}
+ // Ensure awakening options and encyclopedia update after a recruit.
+ const oldAwakenRender=renderGrowthForge; if(typeof oldAwakenRender==='function'&&!oldAwakenRender.__seaResidents){const w=function(){oldAwakenRender.apply(this,arguments);const sel=document.getElementById('gfAwaken');if(sel){const keep=sel.value;sel.innerHTML=CAST.filter(c=>isLimitedUnlocked(c.id)).map(c=>`<option value="${c.id}">${c.n}（覚醒 ${Number(s.characterAwakening?.[c.id])||0}/5）</option>`).join('');if([...sel.options].some(o=>o.value===keep))sel.value=keep;}};w.__seaResidents=true;renderGrowthForge=w;}
+ // Mythic sea-only gear: added to the normal equipment inventory/catalog, but obtainable only from sea bosses.
+ const mythic=[
+  {id:'sea_abyss_trident',name:'神話級・深淵皇の三叉槍',slot:'weapon',slotName:'武器',price:0,rarity:'mythic',bonus:{atk:180000,magic:145000,hp:85000},desc:'海底王国の超希少装備。攻撃・魔力・HPが桁外れに上昇する。'},
+  {id:'sea_leviathan_mantle',name:'神話級・リヴァイアサンの外套',slot:'armor',slotName:'防具',price:0,rarity:'mythic',bonus:{hp:420000,def:155000,magic:95000},desc:'海淵の覇王のみが落とす伝説の外套。'},
+  {id:'sea_crown_of_tides',name:'神話級・万潮の王冠',slot:'charm',slotName:'装飾',price:0,rarity:'mythic',bonus:{hp:180000,atk:110000,def:90000,magic:180000},desc:'深海皇帝の力を宿す、極低確率の王冠。'}
+ ];
+ for(const x of mythic)if(!equipmentCatalog.some(e=>e.id===x.id))equipmentCatalog.push(x);
+ // New recipes and ingredients are tracked in the sea kingdom reward ledger.
+ const recipeNames=['海王のブイヤベース','珊瑚サラダ','深海エビの香草焼き','真珠貝の月光リゾット','王鯱の潮風ステーキ','深淵タコの墨煮','クリオネの氷晶ゼリー','蒼海の祝福スープ'];
+ const ingredients=['真珠貝','海藻','深海エビ','珊瑚塩','青藻バター','月光レモン','深海小麦','蒼潮マグロ','王鯱の霜降り肉','深淵タコ足','氷晶クラゲゼリー','海底トリュフ'];
+ const oldSeaBattle=seaBattle;seaBattle=function(){oldSeaBattle();const b=s.battle;if(!b?.active||!b.seaKingdomBattle)return;const bossRoll=Math.random();if(bossRoll<.16){const bosses=[{name:'海淵の覇王リヴァイアサン',title:'深海最深部に君臨する古代竜',hp:9500000,atk:185000,def:125000,magic:210000,drop:'sea_leviathan_mantle'},{name:'深海皇帝ネレイド',title:'海底王国を統べる深海皇帝',hp:8200000,atk:205000,def:110000,magic:245000,drop:'sea_crown_of_tides'},{name:' abyssの覇鯱オルカロード',title:'王鯱の伝説を超える深海の覇者',hp:10500000,atk:235000,def:145000,magic:160000,drop:'sea_abyss_trident'}];const x=bosses[Math.floor(Math.random()*bosses.length)],lv=Math.max(1,Number(s.playerLevel)||1),scale=1+Math.max(0,lv-1)*.055;const foe={name:x.name,desc:x.title+'が海底を揺るがして現れた！',hp:Math.round(x.hp*scale),hpNow:Math.round(x.hp*scale),atk:Math.round(x.atk*scale),def:Math.round(x.def*scale),magic:Math.round(x.magic*scale),coins:120000,knowledge:2500,exp:18000,drops:[],element:'水',tier:10,tactic:'commander',boss:true,seaBoss:true,seaBossDrop:x.drop};b.foes=[foe];b.foe=foe;combatLog('🌊⚠️ 海底王国の超強敵「'+x.name+'」が出現！ 極低確率で神話級装備を落とす！');renderCombat();save();}};
+ const oldFinishSea=finishVictory;finishVictory=function(){const b=s.battle;const bosses=(b?.foes||[b?.foe]).filter(f=>f?.seaBoss);oldFinishSea();if(bosses.length){for(const f of bosses){const chance=.0035;if(Math.random()<chance){const id=f.seaBossDrop;if(!Array.isArray(s.equipmentOwned))s.equipmentOwned=[];s.equipmentOwned.push(id);if(typeof recordEquipment==='function')recordEquipment(id);const item=equipmentCatalog.find(x=>x.id===id);combatLog('🌟【超低確率・神話級ドロップ】'+(item?.name||id)+'を入手！！');}else combatLog('💧 強敵を撃破！ 神話級装備は落ちなかった……（ドロップ率0.35%）');}}renderSeaTalk();if(typeof renderGrowth==='function')renderGrowth();if(typeof renderShop==='function')renderShop();if(typeof save==='function')save();};
+ // Expand sea ingredient/recipe drops while retaining the original rates and reward logic.
+ const oldFinishDrop=finishVictory; // The wrapper above is the active finishVictory; add a separate periodic loot grant hook.
+ const prevRender=renderSea;if(typeof renderSea==='function'&&!renderSea.__seaExpanded){const w=function(){prevRender.apply(this,arguments);renderSeaTalk();};w.__seaExpanded=true;renderSea=w;}
+ // On sea victories, award a few additional ingredient rolls and rare recipe discoveries.
+ const seaVictoryBase=finishVictory;finishVictory=function(){const isSea=!!s.battle?.seaKingdomBattle;seaVictoryBase();if(isSea){ensureSea();for(let i=0;i<3;i++)if(Math.random()<.32){const n=ingredients[Math.floor(Math.random()*ingredients.length)];s.seaIngredients[n]=(s.seaIngredients[n]||0)+1;}if(Math.random()<.075){const r=recipeNames[Math.floor(Math.random()*recipeNames.length)];if(!s.seaRecipes.includes(r))s.seaRecipes.push(r);}renderSea();renderSeaTalk();save();}};
+ renderSeaTalk();if(typeof renderSea==='function')renderSea();if(typeof renderGrowth==='function')renderGrowth();
+})();
+</script>
+<script>
+// === 戦闘宝箱・罠／バッグ拡張 ===
+(()=>{
+ if(typeof s==='undefined'||!Array.isArray(equipmentCatalog))return;
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ // 海底王国のレシピ用装備
+ const seaGear=[
+  {id:'sea_craft_trident',name:'蒼海竜王の三叉槍',slot:'weapon',slotName:'武器',price:0,drop:true,rarity:'mythic',bonus:{atk:6800,magic:5200},desc:'深海竜王の力を宿す水属性武器。'},
+  {id:'sea_craft_armor',name:'深淵海神の鎧',slot:'armor',slotName:'防具',price:0,drop:true,rarity:'mythic',bonus:{hp:52000,def:6100},desc:'深海の圧力を受け流す水属性防具。'},
+  {id:'sea_craft_charm',name:'万潮の王珠',slot:'charm',slotName:'装飾',price:0,drop:true,rarity:'mythic',bonus:{hp:18000,atk:2600,magic:4200},desc:'潮流を操る水属性の装飾品。'}
+ ];
+ for(const g of seaGear)if(!equipmentCatalog.some(x=>x.id===g.id))equipmentCatalog.push(g);
+ s.seaKeys=Math.max(0,Number(s.seaKeys)||0);
+ // バッグの開閉状態
+ const oldBag=renderBag;
+ renderBag=function(){oldBag.apply(this,arguments);const host=$('bagInventory');if(!host)return;
+  let bar=host.querySelector('.bag-visibility-toolbar');if(!bar){bar=document.createElement('div');bar.className='bag-visibility-toolbar';host.prepend(bar);}
+  bar.innerHTML=`<button type="button" id="bagVisibilityToggle">${s.bagContentsHidden?'🎒 バッグの中身を表示':'🎒 バッグの中身を隠す'}</button>`;
+  const content=[...host.children].filter(x=>x!==bar);content.forEach(x=>x.hidden=!!s.bagContentsHidden);
+  $('bagVisibilityToggle').onclick=()=>{s.bagContentsHidden=!s.bagContentsHidden;renderBag();save();};
+  // 装備中のアイテムをスロット単位で解除
+  host.querySelectorAll('.bag-item').forEach(row=>{const txt=row.textContent||'';if(!txt.includes('装備中'))return;const name=txt.split('（')[0].replace('・装備中','').trim();
+   const item=equipmentCatalog.find(x=>x.name===name);if(!item)return;const target=s.equipTarget,slot=item.slot;
+   if(row.querySelector('[data-unequip]'))return;
+   const b=document.createElement('button');b.type='button';b.dataset.unequip=item.id;b.textContent='装備を外す';row.querySelector('.bag-item-right')?.append(b);
+  });
+ };
+ // 回復アイテムの一括売却
+ const bulkPotion=()=>{if(typeof ensureConsumables==='function')ensureConsumables();let total=0,count=0;
+  for(const x of consumableCatalog){const n=Math.max(0,Number(s.consumables?.[x.id])||0);if(n){total+=n*Math.max(1,Math.floor(x.price*.4));count+=n;}}
+  if(!count){alert('売却できる回復アイテムがありません。');return;}
+  if(!confirm(`回復アイテム${count}個を合計${total.toLocaleString('ja-JP')}コインで一括売却しますか？`))return;
+  for(const x of consumableCatalog)s.consumables[x.id]=0;s.coins+=total;renderShop();renderBag();render();save();
+ };
+ const oldRenderSell=renderSell;renderSell=function(){oldRenderSell.apply(this,arguments);const box=$('potionSellPanel');if(box&&!$('bulkSellPotions'))box.insertAdjacentHTML('afterbegin','<button type="button" id="bulkSellPotions">🧪 回復アイテムを一括売却</button>');};
+ // 戦闘に宝箱と罠を用意。正体は開けるまで表示しない。
+ const oldStart=startBattle;
+ startBattle=function(){oldStart.apply(this,arguments);const b=s.battle;if(!b?.active||b.chestEvent)return;
+  if(Math.random()<.32)b.chestEvent={state:'closed',locked:Math.random()<.24};
+  if(Math.random()<.22)b.trapEvent={state:'armed',kind:Math.random()<.5?'damage':'poison'};
+  if(b.chestEvent||b.trapEvent){renderCombat();save();}
+ };
+ const oldSeaBattle=seaBattle;
+ seaBattle=function(){oldSeaBattle.apply(this,arguments);const b=s.battle;if(!b?.active)return;
+  if(Math.random()<.32)b.chestEvent={state:'closed',locked:Math.random()<.24};
+  if(Math.random()<.22)b.trapEvent={state:'armed',kind:Math.random()<.5?'damage':'poison'};
+  renderCombat();save();
+ };
+ const oldBattleButtons=battleButtons;
+ battleButtons=function(){oldBattleButtons.apply(this,arguments);const b=s.battle,c=$('battleControls');if(!b?.active||!c)return;
+  if(b.chestEvent?.state==='closed')c.insertAdjacentHTML('afterbegin',`<div class="battle-treasure" style="padding:10px;margin:8px 0;border:1px solid #d8b66a;border-radius:12px"><b>🎁 宝箱</b><p>戦闘中に見つけた宝箱。中身は開けるまでわからない。</p><button type="button" data-open-chest>宝箱を開ける</button><button type="button" data-attack-chest>攻撃して開ける</button>${b.chestEvent.locked?'<small>鍵穴があるようだ……</small>':''}</div>`);
+  if(b.trapEvent?.state==='armed')c.insertAdjacentHTML('afterbegin','<div class="battle-trap" style="padding:8px;margin:8px 0;border:1px dashed #d77;border-radius:10px"><b>⚠️ 怪しい床</b><p>罠が仕掛けられているかもしれない。</p><button type="button" data-disarm-trap>慎重に解除する</button></div>');
+ };
+ const log=m=>{if(typeof combatLog==='function')combatLog(m);};
+ document.addEventListener('click',e=>{
+  const smash=e.target.closest?.('[data-attack-chest]');if(smash){const ch=s.battle?.chestEvent;if(ch?.locked){log('🔒 鍵付きの宝箱だ。攻撃しても開かない！');return;}const opener=document.querySelector('[data-open-chest]');if(opener)opener.click();return;}
+  const t=e.target.closest?.('[data-open-chest]');if(t){const b=s.battle,ch=b?.chestEvent;if(!b?.active||!ch||ch.state!=='closed')return;
+   if(ch.locked&&s.seaKeys<=0){log('🔒 宝箱には鍵がかかっている。鍵がないと開けられない！');renderCombat();save();return;}
+   if(ch.locked&&s.seaKeys>0)s.seaKeys--;
+   ch.state='opened';
+   // 正体判定は開封時のみ。ミミックなら先制ダメージ。
+   if(Math.random()<.22){const dmg=Math.max(1,Math.round(b.party.reduce((n,u)=>n+u.maxHp,0)*.16));let left=dmg;for(const u of b.party){if(u.hp<=0)continue;const hit=Math.min(u.hp,Math.max(1,Math.round(left/Math.max(1,b.party.filter(x=>x.hp>0).length))));u.hp-=hit;left-=hit;if(left<=0)break;}log(`😱 宝箱はミミックだった！開けた瞬間に襲いかかり、パーティーに${dmg}ダメージ！`);
+   }else{const r=Math.random();if(r<.22){const n=5000+Math.floor(Math.random()*25001);s.coins+=n;log(`💰 宝箱の中には大量のコイン！ ${n.toLocaleString('ja-JP')}コインを手に入れた！`);}
+    else if(r<.36){const pool=equipmentCatalog.filter(x=>x.rarity==='mythic'||x.rarity==='epic');const item=pool[Math.floor(Math.random()*pool.length)];if(item){s.equipmentOwned.push(item.id);if(typeof recordEquipment==='function')recordEquipment(item.id);log(`✨ 宝箱から強力な装備「${item.name}」を発見！`);}}
+    else if(r<.52){s.coins+=Math.floor(Math.random()*301);log('🪙 宝箱には少しのコインが入っていた。');}
+    else if(r<.68)log('📦 宝箱を開けたが、中身は空っぽだった……');
+    else if(r<.86)log('🗑️ 宝箱には欠けた木片と古い靴下が入っていた。使い道はなさそうだ……');
+    else log('❓ 宝箱の中には「昨日の月曜日」と書かれた石が入っていた。意味がわからない……');
+   }
+   renderCombat();renderShop();renderBag();save();return;
+  }
+  const d=e.target.closest?.('[data-disarm-trap]');if(d){const b=s.battle,tr=b?.trapEvent;if(!b?.active||!tr||tr.state!=='armed')return;tr.state='disarmed';if(Math.random()<.72)log('🛠️ 罠の解除に成功した！何事もなく通り抜けた。');else{const alive=b.party.filter(u=>u.hp>0),u=alive[Math.floor(Math.random()*alive.length)];if(u){const dmg=Math.max(1,Math.round(u.maxHp*.12));u.hp=Math.max(0,u.hp-dmg);log(`💥 罠が作動！${u.name}は${dmg}ダメージを受けた！`);}}renderCombat();save();return;}
+  const un=e.target.closest?.('[data-unequip]');if(un){const item=equipmentCatalog.find(x=>x.id===un.dataset.unequip);if(!item)return;const target=s.equipTarget,eq=s.equipment[target]||{};if(eq[item.slot]===item.id){delete eq[item.slot];s.equipment[target]=eq;log(`${getChar(target).name}の${item.name}を外した。`);renderBag();renderShop();render();save();}return;}
+  if(e.target.closest?.('#bulkSellPotions'))bulkPotion();
+ });
+ // バッグ表示切替と一括売却ボタンは再描画後も表示
+ const css=document.createElement('style');css.textContent='.bag-visibility-toolbar{display:flex;gap:8px;margin:8px 0}.bag-visibility-toolbar button{padding:8px 12px;border-radius:9px}.bag-item-right button{margin-left:5px}';document.head.append(css);
+ // 海底王国で水属性装備レシピを低確率ドロップ。取得後は工房で製作可能。
+ const seaVictory=finishVictory;
+ finishVictory=function(){const b=s.battle,wasSea=!!b?.seaKingdomBattle;seaVictory.apply(this,arguments);if(wasSea){const drops=[];if(Math.random()<.075){const x=['蒼海竜王の三叉槍','深淵海神の鎧','万潮の王珠'][Math.floor(Math.random()*3)];if(!s.seaRecipes.includes(x))s.seaRecipes.push(x);if(!s.specialRecipes.includes(x))s.specialRecipes.push(x);drops.push(x+'のレシピ');}
+  if(drops.length)log('📜 海底王国のレアドロップ：'+drops.join('、')+'を入手！');
+  // crafting recipes unlock list keyed by id, with matching recipe names for legacy display
+  const map={'蒼海竜王の三叉槍':'sea_craft_trident','深淵海神の鎧':'sea_craft_armor','万潮の王珠':'sea_craft_charm'};
+  for(const name of drops.map(x=>x.replace('のレシピ',''))){const id=map[name];if(id&&!s.craftRecipes.includes(id))s.craftRecipes.push(id);}
+  save();renderBag();renderCraft?.();
+ }};
+ // Ensure key drop for locked chests from sea encounters
+ const oldSeaFinish=finishVictory;
+ finishVictory=function(){const b=s.battle,sea=!!b?.seaKingdomBattle;oldSeaFinish.apply(this,arguments);if(sea&&Math.random()<.08){s.seaKeys=(Number(s.seaKeys)||0)+1;log('🔑 深海の鍵を入手した！鍵付き宝箱を開けられる。');save();}};
+ // Remove generic placeholder greetings in limited character talk cards, using personality-based defaults.
+ const defaultLines={sea_shark:'「おっ、来たな！今日はどんな冒険の話をする？」',sea_clione:'「あ、来てくれたんだね。海の泡を眺めながら、ゆっくり話そう」',sea_jelly:'「ふふっ、待っていたの。今日はきらきらしたお話をしましょう？」',sea_orca:'「よく来たな。話があるなら聞こう。遠慮はいらない」',sea_octopus:'「……ふむ、面白い観察対象が来たね。今日は何を知りたい？」',sea_shrimp:'「やったー！来てくれた！今日はいっぱいおしゃべりしよっ！」'};
+ document.querySelectorAll('.companion').forEach(card=>{const p=card.querySelector('p');if(p&&p.textContent.includes('……何か用？')){const id=[...card.classList].find(x=>defaultLines[x]);p.textContent=defaultLines[id]||'「おや、来てくれたんだね。今日はどんな話をしようか？」';}});
+})();
+</script>
+
+<script id="conversation-variety-and-story-text-fix">
+(()=>{
+ if(window.__conversationVarietyV5)return;window.__conversationVarietyV5=true;
+ const sets={"gentle": ["「今日は少しゆっくり過ごそう。焦らなくても大丈夫だよ」", "「この場所の穏やかな空気、君にも気に入ってもらえたら嬉しいな」", "「困ったことがあったら、いつでも声をかけてね」", "「君の話を聞いていると、新しい発見があるんだ」", "「次に会うときまでに、面白い話を見つけておくね」", "「誰かと一緒に過ごす時間って、思っているより大切だね」", "「今日はどんな一日だった？ よかったら聞かせて」", "「無理はしないでね。休むことも大事だから」"], "cool": ["「静かな時間も悪くない。君がいるなら、なおさらだ」", "「急ぐ必要はない。順番に考えれば答えは見つかる」", "「話したいことがあるなら聞こう。今は手も空いている」", "「周囲の様子を見ておく。何かあれば知らせる」", "「君はどう考える？ 私は君の意見にも興味がある」", "「余計な言葉は要らないな。こうして話せるだけで十分だ」", "「今日の出来事を整理しておこう。後で役に立つかもしれない」", "「また来たのか。……いや、歓迎している」"], "proud": ["「努力を続ける姿勢は評価している。私も見習わねばな」", "「胸を張りたまえ。君が積み重ねてきたものは確かな力だ」", "「今日は何を成し遂げた？ 聞かせてくれ」", "「誇りは誰かに押しつけるものではない。自分の行動で示すものだ」", "「君と話すと、私も初心を思い出せる」", "「休息も鍛錬の一部だ。今日は少し肩の力を抜こう」", "「次の目標を決めよう。高みを目指すのは悪くない」", "「ふむ、君の考えは興味深い。もう少し聞かせてくれ」"], "cheer": ["「おっ、来てくれたんだ！今日は何して遊ぶ？」", "「元気が出ないときは言ってよ。一緒に気分転換しよう！」", "「次はもっと面白いことをしようぜ。考えるだけでワクワクするな！」", "「君と話してると、こっちまで元気になってくるよ！」", "「今日の調子はどう？いいことがあったなら聞かせて！」", "「失敗したって大丈夫！次に成功すればいいんだからさ！」", "「よーし、今日も張り切っていこう！」", "「また会えたな！ちょうど話したいことがあったんだ！」"], "shy": ["「えっと……来てくれてありがとう。少し安心した」", "「話すのは得意じゃないけど、君となら大丈夫かも」", "「あの……時間があるなら、もう少し一緒にいてもいい？」", "「今日は調子がいいんだ。君に最初に伝えたかった」", "「無理に話さなくてもいいよ。隣にいるだけでも落ち着くから」", "「これ、君に見せようと思って取っておいたんだ」", "「また会えると思って、少し楽しみにしていたんだ」", "「変なことを言っていたらごめん。でも、本音だよ」"], "momo": ["「あっ、来てくれたの？うれしいな♡今日は何のお話にする？」", "「恋も友情も、相手の気持ちを知るところからだよね♡」", "「ねえねえ、最近ときめいたことってあった？」", "「ふふっ、君と話すと新しいアイデアが浮かんじゃう♡」", "「今度みんなでお茶会しようよ。きっと楽しいよ♡」", "「気持ちは言葉にしないと伝わらないこともあるんだよ」", "「今日はいつもより楽しそうだね。何かいいことあった？」", "「またお話ししようね。約束だよ♡」"], "default": ["「今日はどんなことがあった？よければ聞かせてほしい」", "「この場所にも、まだ知らないことがたくさんありそうだ」", "「君と話していると、いつもと違う視点に気づかされる」", "「また時間があるときに話そう。続きが気になるからな」", "「何か手伝えることはあるか？遠慮せずに言ってくれ」", "「今日の経験も、きっと次に活かせるはずだ」", "「こうして顔を合わせるのも、日々の楽しみになってきた」", "「少し休憩しよう。話ならいくらでも聞くよ」"]};
+ const cast=typeof CAST!=='undefined'?CAST:[];
+ const extra=typeof extraTalkLines!=='undefined'?extraTalkLines:(window.extraTalkLines=window.extraTalkLines||{});
+ for(const c of cast){const profile=Array.isArray(c.tp&&c.tp[1])?c.tp[1]:[];extra[c.id]=[...(extra[c.id]||[]),...profile,...(sets[c.v]||sets.default)];}
+ if(typeof nextLine==='function'&&!nextLine.__varietyV5){
+  const recent={};
+  const varied=function(id,lines){
+   const pool=[...(Array.isArray(lines)?lines:[]),...(extra[id]||[])].filter((x,i,a)=>typeof x==='string'&&x.trim()&&a.indexOf(x)===i);
+   if(!pool.length)return '「こんにちは。今日はゆっくり話そう」';
+   const prev=recent[id]||[];let choices=pool.filter(x=>!prev.includes(x));if(!choices.length)choices=pool;
+   const pick=choices[Math.floor(Math.random()*choices.length)];recent[id]=[pick,...prev].slice(0,Math.min(8,pool.length-1));
+   s.talks=s.talks&&typeof s.talks==='object'?s.talks:{};s.talks[id]=(s.talks[id]||0)+1;return pick;
+  };varied.__varietyV5=true;window.nextLine=varied;
+ }
+ const normalize=(root)=>{if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const n of nodes)if(n.nodeValue.includes('\\n'))n.nodeValue=n.nodeValue.replace(/\\n/g,'\n');};
+ const fix=()=>{normalize(document.body);};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix,{once:true});else fix();
+ const mo=new MutationObserver(fix);if(document.body)mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+
+<script id="title-and-playtime-system-v6">
+(()=>{
+ if(window.__titlePlaytimeV6)return;window.__titlePlaytimeV6=true;
+ const nav=document.getElementById('quickNavExchange');
+ if(nav)nav.addEventListener('click',e=>{e.preventDefault();const target=document.getElementById('lilyTalk')||document.querySelector('.companion button[id$="Talk"]');if(target)target.scrollIntoView({behavior:'smooth',block:'center'});});
+ const style=document.createElement('style');style.textContent=`#titlePlaytimePanel{margin:14px 0 18px;padding:14px 16px;border:1px solid #a88acb;border-radius:13px;background:linear-gradient(135deg,#29243e,#20243a);color:var(--ink)}#titlePlaytimePanel h2{margin:0 0 8px;color:#f0d8ff;font-size:18px}#titlePlaytimePanel .tp-meta{display:flex;gap:16px;flex-wrap:wrap;color:#d8c9e8;font-size:13px;margin-bottom:10px}#titlePlaytimePanel .tp-list{display:flex;gap:7px;flex-wrap:wrap}#titlePlaytimePanel button{border:1px solid #9e82bd;border-radius:9px;padding:7px 10px;background:#38304e;color:#f7eaff;cursor:pointer}#titlePlaytimePanel button.active{background:#72538e;border-color:#e0c2ff}#titlePlaytimePanel button:disabled{opacity:.48;cursor:default}`;document.head.appendChild(style);
+ const panel=document.createElement('section');panel.id='titlePlaytimePanel';panel.innerHTML='<h2>🏅 称号・冒険記録</h2><div class="tp-meta"><span>⏱️ 累計プレイ時間：<b id="totalPlaytimeValue">0時間 0分</b></span><span>装備中の称号：<b id="activeTitleValue">なし</b></span></div><div class="tp-list" id="titleList"></div><small style="display:block;margin-top:8px;color:#c8bdd7">条件を達成すると称号を獲得できます。獲得した称号を選ぶと装備できます。</small>';
+ const layout=document.querySelector('.layout');if(layout)layout.parentNode.insertBefore(panel,layout);else document.body.appendChild(panel);
+ const defs=[
+  {id:'first_step',name:'星灯りの新人',desc:'図書館での生活を始めた',ok:()=>Number(s.day)>=1},
+  {id:'days10',name:'図書館の常連',desc:'10日以上過ごした',ok:()=>Number(s.day)>=10},
+  {id:'wins10',name:'駆け出し冒険者',desc:'探索で10回勝利した',ok:()=>Number(s.battleWins)>=10},
+  {id:'wins50',name:'熟練の冒険者',desc:'探索で50回勝利した',ok:()=>Number(s.battleWins)>=50},
+  {id:'wins100',name:'百戦錬磨',desc:'探索で100回勝利した',ok:()=>Number(s.battleWins)>=100},
+  {id:'twins1',name:'双星を越えし者',desc:'禁忌の錬金術師の双子を撃破した',ok:()=>!!s.alchemyBossDefeated||Number(s.bossVictoryCounts?.twins)>0},
+  {id:'twins5',name:'賢者の炉心の覇者',desc:'双子を5回撃破した',ok:()=>Number(s.bossVictoryCounts?.twins)>=5},
+  {id:'friends10',name:'広がる絆',desc:'10人以上の仲間を解放した',ok:()=>Array.isArray(s.unlockedCharacters)&&s.unlockedCharacters.length>=10},
+  {id:'friends25',name:'仲間たちの中心',desc:'25人以上の仲間を解放した',ok:()=>Array.isArray(s.unlockedCharacters)&&s.unlockedCharacters.length>=25},
+  {id:'time1h',name:'時を重ねる者',desc:'累計1時間プレイした',ok:()=>Number(s.totalPlaySeconds)>=3600},
+  {id:'time10h',name:'星図書館の住人',desc:'累計10時間プレイした',ok:()=>Number(s.totalPlaySeconds)>=36000}
+ ];
+ s.totalPlaySeconds=Math.max(0,Number(s.totalPlaySeconds)||0);s.unlockedTitles=Array.isArray(s.unlockedTitles)?s.unlockedTitles:[];s.activeTitle=s.activeTitle||'';
+ let last=Date.now(),lastSaved=last;
+ const fmt=n=>{n=Math.max(0,Math.floor(n));const h=Math.floor(n/3600),m=Math.floor(n%3600/60);return h+'時間 '+m+'分';};
+ function update(){const now=Date.now();const delta=Math.max(0,Math.min(60,Math.floor((now-last)/1000)));if(delta){s.totalPlaySeconds+=delta;last+=delta*1000;}const unlocked=new Set(s.unlockedTitles);for(const d of defs)if(d.ok()&&!unlocked.has(d.id)){unlocked.add(d.id);s.unlockedTitles.push(d.id);}const val=document.getElementById('totalPlaytimeValue');if(val)val.textContent=fmt(s.totalPlaySeconds);const active=defs.find(d=>d.id===s.activeTitle&&unlocked.has(d.id));const av=document.getElementById('activeTitleValue');if(av)av.textContent=active?active.name:'なし';const list=document.getElementById('titleList');if(list){list.innerHTML=defs.map(d=>{const got=unlocked.has(d.id),on=s.activeTitle===d.id;return `<button type="button" data-title-id="${d.id}" class="${on?'active':''}" ${got?'':'disabled'} title="${d.desc}">${got?'🏅':'🔒'} ${d.name}</button>`;}).join('');}}
+ document.getElementById('titleList').addEventListener('click',e=>{const b=e.target.closest('[data-title-id]');if(!b||!s.unlockedTitles.includes(b.dataset.titleId))return;s.activeTitle=b.dataset.titleId;update();if(typeof save==='function')save();});
+ const originalSave=save;save=function(){update();originalSave();};
+ if(typeof finishVictory==='function'){const priorFinishVictory=finishVictory;finishVictory=function(){const battleBefore=s.battle;priorFinishVictory.apply(this,arguments);if(battleBefore?.alchemyBoss){const count=Number(s.bossVictoryCounts?.twins)||Number(s.specialDefeats?.twins)||0;const label=document.getElementById('alchemyClearText');if(label)label.textContent=(s.alchemyBossDefeated?'｜討伐済み：双子は炉心から解放された。再戦可能':'')+'｜撃破回数：'+count+'回';}};}
+ update();setInterval(()=>{update();if(Date.now()-lastSaved>=15000){lastSaved=Date.now();originalSave();}},1000);
+ window.addEventListener('pagehide',()=>{update();originalSave();});
+})();
+</script>
+
+<script id="v8-economy-costume-collection-addon">
+(()=>{
+ if(window.__v8LibraryAddon)return;window.__v8LibraryAddon=true;
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const ensure=()=>{s.characterCostumes=s.characterCostumes&&typeof s.characterCostumes==='object'?s.characterCostumes:{};s.collectionMade=s.collectionMade&&typeof s.collectionMade==='object'?s.collectionMade:{};s.nextBattleItems=Array.isArray(s.nextBattleItems)?s.nextBattleItems:[];};
+ ensure();
+ // 既存の限定キャラ一覧は加入済みを非表示にする。抽選対象の処理自体は変更しない。
+ const oldRefresh=refreshLimitedCharacterVisibility;
+ refreshLimitedCharacterVisibility=function(){oldRefresh.apply(this,arguments);const cards=document.querySelectorAll('#limitedGachaRoster .limited-gacha-card');LIMITED_IDS.forEach((id,i)=>{if(cards[i])cards[i].hidden=(s.unlockedCharacters||[]).includes(id);});const box=$('limitedGachaRoster');if(box){const n=LIMITED_IDS.filter(id=>!(s.unlockedCharacters||[]).includes(id)).length;let note=$('v8GachaRemaining');if(!note){note=document.createElement('p');note.id='v8GachaRemaining';note.className='shop-note';box.insertAdjacentElement('beforebegin',note);}note.textContent=`未加入キャラクター ${n}人を表示中（加入済みは一覧から非表示）`;}};
+ // 衣装テーマ（既存立ち絵の色調・装飾を切替。能力値や装備には影響しない）
+ const costumes={default:{label:'通常衣装',filter:'none',mark:'✦'},academy:{label:'魔法学園制服',filter:'sepia(.22) saturate(1.2) hue-rotate(12deg) brightness(1.04)',mark:'🎓'},starlight:{label:'星詠み礼装',filter:'saturate(1.35) hue-rotate(38deg) brightness(1.08)',mark:'🌟'},sea:{label:'深海の装い',filter:'saturate(1.45) hue-rotate(145deg) brightness(.96)',mark:'🌊'},night:{label:'月影の夜会服',filter:'saturate(.8) hue-rotate(225deg) contrast(1.12) brightness(.88)',mark:'🌙'}};
+ function applyCostume(id){const key=s.characterCostumes[id]||'default',c=costumes[key]||costumes.default;document.querySelectorAll(`.companion.${CSS.escape(id)} img, .limited-gacha-card[data-character-id="${id}"] img`).forEach(img=>{img.style.filter=c.filter;img.style.outline=key==='default'?'':'2px solid #d7c1ff';img.dataset.v8Costume=key;});}
+ function applyAllCostumes(){for(const c of roster)applyCostume(c.id);}
+ function renderWardrobe(){const host=$('v8Wardrobe');if(!host)return;const chars=roster.filter(c=>(s.unlockedCharacters||[]).includes(c.id)||(s.party||[]).includes(c.id)||['lily','crow'].includes(c.id));const selected=$('v8WardrobeWho')?.value||chars[0]?.id||'';host.innerHTML=`<div class="v8-wardrobe-row"><label>キャラクター</label><select id="v8WardrobeWho">${chars.map(c=>`<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(c.name||c.n||c.id)}</option>`).join('')}</select><label>衣装</label><select id="v8WardrobeStyle">${Object.entries(costumes).map(([k,v])=>`<option value="${k}" ${(s.characterCostumes[selected]||'default')===k?'selected':''}>${v.mark} ${v.label}</option>`).join('')}</select></div><p class="v8-muted">衣装テーマは立ち絵の色調・装飾を切り替える着せ替えです。ステータス・装備性能は変化しません。</p><p id="v8WardrobeMessage" class="v8-muted">選択した仲間の衣装はセーブデータに保存されます。</p>`;
+ const who=$('v8WardrobeWho'),style=$('v8WardrobeStyle');if(who)who.addEventListener('change',renderWardrobe);if(style)style.addEventListener('change',()=>{const id=who.value;s.characterCostumes[id]=style.value;applyCostume(id);$('v8WardrobeMessage').textContent=`${roster.find(c=>c.id===id)?.name||id}の衣装を「${costumes[style.value].label}」に変更しました。`;save();});}
+ // 収集図鑑
+ let dexTab='all';
+ function collectionData(){
+  const chars=roster.map(c=>({id:c.id,name:c.name||c.n||c.id,owned:(s.unlockedCharacters||[]).includes(c.id)||(s.party||[]).includes(c.id)||['lily','crow'].includes(c.id),kind:'キャラクター'}));
+  const gear=equipmentCatalog.map(x=>({id:x.id,name:x.name,owned:(s.equipmentDex||[]).includes(x.id)||(s.equipmentOwned||[]).includes(x.id),kind:'装備',detail:x.slotName||x.slot}));
+  const recs=window.__v8CraftApi.recipes.map(x=>({id:x.id,name:x.name,owned:(s.craftRecipes||[]).includes(x.id),kind:'レシピ',detail:x.type==='cook'?'料理':x.type==='alchemy'?'錬金術':'鍛冶'}));
+  const matNames=new Set([...Object.keys(s.craftMaterials||{}),...Object.keys(s.specialMaterials||{}),...Object.keys(s.forgeMaterials||{})]);window.__v8CraftApi.recipes.forEach(r=>Object.keys(r.cost||{}).forEach(n=>matNames.add(n)));s.collectionMaterials=Array.isArray(s.collectionMaterials)?s.collectionMaterials:[];for(const n of matNames){if((Number(s.craftMaterials?.[n])||0)+(Number(s.specialMaterials?.[n])||0)+(Number(s.forgeMaterials?.[n])||0)>0&&!s.collectionMaterials.includes(n))s.collectionMaterials.push(n);}
+  const mats=[...matNames].sort((a,b)=>a.localeCompare(b,'ja')).map(n=>({id:n,name:n,owned:s.collectionMaterials.includes(n)||(Number(s.craftMaterials?.[n])||0)>0||(Number(s.specialMaterials?.[n])||0)>0||(Number(s.forgeMaterials?.[n])||0)>0,kind:'素材',detail:`所持数 ${(Number(s.craftMaterials?.[n])||0)+(Number(s.specialMaterials?.[n])||0)+(Number(s.forgeMaterials?.[n])||0)}`}));
+  const crafted=window.__v8CraftApi.recipes.filter(r=>r.item).map(r=>({id:r.item,name:r.item,owned:!!(s.collectionMade[r.item]||(Number(s.craftedItems?.[r.item])||0)>0),kind:r.type==='cook'?'料理':'錬金アイテム',detail:`作成数累計 ${Number(s.collectionMade[r.item])||0}`}));
+  return [...chars,...gear,...recs,...mats,...crafted];
+ }
+ function renderCollection(){const root=$('v8CollectionList');if(!root)return;const all=collectionData(),found=all.filter(x=>x.owned).length;const count=$('v8CollectionCount');if(count)count.textContent=`収集率 ${found} / ${all.length}（${all.length?Math.floor(found/all.length*100):0}%）`;
+  const filters=['all','キャラクター','装備','料理','錬金アイテム','素材','レシピ'];const tabs=$('v8CollectionTabs');if(tabs)tabs.innerHTML=filters.map(k=>`<button type="button" data-v8-dex="${k}" class="${dexTab===k?'active':''}">${k==='all'?'すべて':k}</button>`).join('');
+  const q=($('v8CollectionSearch')?.value||'').trim().toLowerCase();const rows=all.filter(x=>(dexTab==='all'||x.kind===dexTab)&&(!q||x.name.toLowerCase().includes(q)));root.innerHTML=rows.map(x=>`<article class="v8-dex-item ${x.owned?'':'v8-missing'}"><b>${x.owned?esc(x.name):'？？？'}</b><small>${esc(x.kind)}${x.detail?' ／ '+esc(x.detail):''}</small><small>${x.owned?'✓ 発見・入手済み':'未発見'}</small></article>`).join('')||'<p class="v8-muted">該当する項目はありません。</p>';
+ }
+ function buildPanels(){if($('v8LibraryPanels'))return;const style=document.createElement('style');style.textContent=`#v8LibraryPanels{margin:22px 0;padding:18px;border:1px solid #8e79b7;border-radius:16px;background:linear-gradient(145deg,#211d35,#1d2b3e);color:var(--ink)}#v8LibraryPanels h2{color:#f1d9ff}.v8-tabs,.v8-wardrobe-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.v8-tabs button{padding:7px 11px;border-radius:8px;background:#51436f;color:white;border:1px solid #8572a4}.v8-tabs button.active{background:#8763a8}.v8-wardrobe-row select,.v8-search{background:#292943;color:var(--ink);border:1px solid #77708e;border-radius:7px;padding:8px}.v8-muted{font-size:12px;color:#c8bfd7}.v8-dex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px}.v8-dex-item{padding:10px;border:1px solid #65547f;border-radius:9px;background:#ffffff0a;display:grid;gap:5px}.v8-dex-item small{font-size:11px;color:#c8bfd7}.v8-dex-item.v8-missing{opacity:.65}.v8-dex-item.v8-missing b{letter-spacing:.12em}#v8CollectionCount{display:block;margin:10px 0;color:#f5dca2}`;document.head.appendChild(style);
+  const root=document.createElement('section');root.id='v8LibraryPanels';root.innerHTML=`<h2>👗 キャラクター衣装チェンジ</h2><p class="v8-muted">仲間ごとに衣装テーマを選べます。選択は自動保存されます。</p><div id="v8Wardrobe"></div><hr style="border-color:#65547f;margin:18px 0"><h2>📚 星灯りの総合収集図鑑</h2><p class="v8-muted">キャラクター・装備・料理・錬金アイテム・素材・レシピの収集状況をまとめて確認できます。</p><strong id="v8CollectionCount"></strong><div id="v8CollectionTabs" class="v8-tabs"></div><input id="v8CollectionSearch" class="v8-search" type="search" placeholder="図鑑を検索"><div id="v8CollectionList" class="v8-dex-grid"></div>`;
+  (document.querySelector('main')||document.body).appendChild(root);renderWardrobe();renderCollection();
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-v8-dex]');if(b){dexTab=b.dataset.v8Dex;renderCollection();}});$('v8CollectionSearch').addEventListener('input',renderCollection);
+ }
+ // 製作コスト：料理100G、錬金術250G、装備鍛造400G。素材とは別にコインを消費。
+ const craftCoinCost=r=>r.type==='cook'?100:r.type==='alchemy'?250:400;
+ document.addEventListener('click',e=>{
+  const craftBtn=e.target.closest('[data-craft]');if(craftBtn){const r=window.__v8CraftApi.recipes.find(x=>x.id===craftBtn.dataset.craft);if(!r||!(s.craftRecipes||[]).includes(r.id)||!window.__v8CraftApi.hasCost(r.cost))return;const fee=craftCoinCost(r);if((Number(s.coins)||0)<fee){e.preventDefault();e.stopImmediatePropagation();if($('craftMessage'))$('craftMessage').textContent=`コイン不足：製作には追加で${fee.toLocaleString('ja-JP')}コイン必要です。`;return;}s.coins-=fee;}
+  const up=e.target.closest('#gfUpgradeBtn');if(up){const id=$('gfUpgrade')?.value,lv=Number(s.equipmentGrowth?.[id])||0,fee=500+lv*250;if((Number(s.coins)||0)<fee){e.preventDefault();e.stopImmediatePropagation();if($('gfMessage'))$('gfMessage').textContent=`コイン不足：装備強化には${fee.toLocaleString('ja-JP')}コイン必要です。`;return;}s.coins-=fee;if($('gfUpgradeInfo'))$('gfUpgradeInfo').textContent+='｜コイン '+fee.toLocaleString('ja-JP')+'G';}
+  const aw=e.target.closest('#gfAwakenBtn');if(aw){const id=$('gfAwaken')?.value,lv=Number(s.characterAwakening?.[id])||0,fee=1000+lv*750;if((Number(s.coins)||0)<fee){e.preventDefault();e.stopImmediatePropagation();if($('gfMessage'))$('gfMessage').textContent=`コイン不足：キャラ覚醒には${fee.toLocaleString('ja-JP')}コイン必要です。`;return;}s.coins-=fee;if($('gfAwakenInfo'))$('gfAwakenInfo').textContent+='｜コイン '+fee.toLocaleString('ja-JP')+'G';}
+  if(craftBtn||up||aw){syncGachaCoins();save();}
+ },true);
+ // 錬金アイテム・料理はバッグからも使用可能。戦闘中は即時効果、戦闘外は体力回復＋次回戦闘用効果を予約。
+ function useMadeItem(name){const count=Number(s.craftedItems?.[name])||0;if(count<=0)return;const b=s.battle;const inBattle=!!b?.active;const party=inBattle?(b.party||[]).filter(u=>u.hp>0):[];let message='';
+  const heal=(ratio)=>party.forEach(u=>u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*ratio)));
+  const mana=(ratio)=>party.forEach(u=>u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*ratio)));
+  if(inBattle){if(name==='森香る薬草スープ')heal(.12);else if(name==='星姫のきらめきタルト'){heal(.20);mana(.20);}else if(name==='上級マナエリクサー')mana(.35);else if(name==='星銀の浄化薬')party.forEach(u=>u.status={});else party.forEach(u=>{u.status=u.status||{};u.status.cocoBoost=Math.max(Number(u.status.cocoBoost)||0,3);});message=`${name}を使用。戦闘中の仲間に効果を適用しました。`;if(typeof combatLog==='function')combatLog('🧪 '+message);if(typeof enemyTurn==='function')enemyTurn();if(typeof renderCombat==='function')renderCombat();}
+  else {const energyBefore=Number(s.energy)||0;const gain=window.__v8CraftApi.recipes.some(r=>r.type==='cook'&&r.item===name)?25:15;s.energy=Math.min(100,energyBefore+gain);s.nextBattleItems.push(name);message=`${name}を使用。体力が${s.energy-energyBefore}回復し、次回戦闘用の効果を準備しました。`;if($('quote'))$('quote').textContent=message;}
+  s.craftedItems[name]=count-1;s.collectionMade[name]=(Number(s.collectionMade[name])||0)+1;window.__v8CraftApi.getRenderCraft()();window.__v8CraftApi.getRenderBag()();render();renderCollection();save();
+ }
+ const oldRenderBag=window.__v8CraftApi.getRenderBag();
+ window.__v8CraftApi.setRenderBag(function(){oldRenderBag.apply(this,arguments);const host=$('bagInventory');if(!host)return;host.querySelectorAll('.bag-item').forEach(row=>{const title=row.querySelector('span')?.textContent||'';const name=title.replace(/（.*$/,'').trim();if(Number(s.craftedItems?.[name])>0&&!row.querySelector('[data-use-made-v8]')){const b=document.createElement('button');b.type='button';b.dataset.useMadeV8=name;b.textContent='使用する';row.querySelector('.bag-item-right')?.appendChild(b);}});});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-use-made-v8]');if(b)useMadeItem(b.dataset.useMadeV8);});
+ // 作成履歴は作成した瞬間に収集図鑑へ記録
+ const oldCraft=window.__v8CraftApi.getCraft();
+ window.__v8CraftApi.setCraft(function(id){const r=window.__v8CraftApi.recipes.find(x=>x.id===id);oldCraft.apply(this,arguments);if(r?.item&&(Number(s.craftedItems?.[r.item])||0)>0){s.collectionMade[r.item]=(Number(s.collectionMade[r.item])||0)+1;renderCollection();save();}});
+ // 装備・覚醒・製作の費用表示
+ const hub=$('craftingHub');if(hub&&window.MutationObserver){const obs=new MutationObserver(()=>hub.querySelectorAll('[data-craft]').forEach(b=>{if(b.dataset.v8Fee)return;const r=window.__v8CraftApi.recipes.find(x=>x.id===b.dataset.craft);if(r){b.textContent+='（'+craftCoinCost(r).toLocaleString('ja-JP')+'G）';b.dataset.v8Fee='1';}}));obs.observe(hub,{childList:true,subtree:true});}
+ const upBtn=$('gfUpgradeBtn'),awBtn=$('gfAwakenBtn');if(upBtn)upBtn.textContent='強化する（500G〜）';if(awBtn)awBtn.textContent='覚醒する（1,000G〜）';
+ const upgradeInfo=$('gfUpgradeInfo'),awakenInfo=$('gfAwakenInfo');if(window.MutationObserver){if(upgradeInfo)new MutationObserver(()=>{const id=$('gfUpgrade')?.value,lv=Number(s.equipmentGrowth?.[id])||0;const fee=`｜必要コイン ${500+lv*250}G`;if(!upgradeInfo.textContent.includes(fee))upgradeInfo.textContent=upgradeInfo.textContent.replace(/｜(?:必要)?コイン .*$/,'')+fee;}).observe(upgradeInfo,{childList:true,characterData:true,subtree:true});if(awakenInfo)new MutationObserver(()=>{const id=$('gfAwaken')?.value,lv=Number(s.characterAwakening?.[id])||0;const fee=`｜必要コイン ${1000+lv*750}G`;if(!awakenInfo.textContent.includes(fee))awakenInfo.textContent=awakenInfo.textContent.replace(/｜(?:必要)?コイン .*$/,'')+fee;}).observe(awakenInfo,{childList:true,characterData:true,subtree:true});}
+ // 次回戦闘に持ち越す効果を開始時に適用
+ const oldStart=startBattle;startBattle=function(){oldStart.apply(this,arguments);if(s.battle?.active&&s.nextBattleItems.length){const names=s.nextBattleItems.splice(0);for(const u of (s.battle.party||[])){u.status=u.status||{};u.status.cocoBoost=Math.max(Number(u.status.cocoBoost)||0,3);if(names.includes('上級マナエリクサー'))u.mp=u.maxMp;if(names.includes('森香る薬草スープ'))u.hp=u.maxHp;}if(typeof combatLog==='function')combatLog('✨ 使用済みの錬金術・料理の効果が発動：'+names.join('／'));save();}};
+ function init(){buildPanels();applyAllCostumes();if(typeof renderCollection==='function')renderCollection();if(typeof refreshLimitedCharacterVisibility==='function')refreshLimitedCharacterVisibility();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 </body></html>
