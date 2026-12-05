@@ -754,6 +754,85 @@ footer{color:#9c94b4;font-size:12px;text-align:center;margin:18px}
 
 
 </div>
+
+<script id="xss-hardening-guard">
+/* XSS hardening: sanitize HTML strings before they reach DOM insertion sinks. */
+(function(){
+  "use strict";
+  if (window.__xssHardeningInstalled) return;
+  const elementProto = Element.prototype;
+  const innerDesc = Object.getOwnPropertyDescriptor(elementProto, "innerHTML");
+  const adjacent = elementProto.insertAdjacentHTML;
+  if (!innerDesc || !innerDesc.set || !innerDesc.get || !adjacent) return;
+
+  const blockedTags = new Set([
+    "SCRIPT","IFRAME","OBJECT","EMBED","BASE","META","LINK",
+    "FRAME","FRAMESET","APPLET"
+  ]);
+  const urlAttrs = new Set(["href","src","xlink:href","action","formaction","poster"]);
+  const safeUrl = value => {
+    const v = String(value || "").replace(/[\u0000-\u0020\u007f]+/g,"").toLowerCase();
+    if (!v) return true;
+    if (/^(javascript|vbscript):/.test(v)) return false;
+    if (/^data:/.test(v) && !/^data:image\/(png|gif|jpe?g|webp|avif);base64,/.test(v)) return false;
+    return true;
+  };
+
+  function cleanNode(root){
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+    const nodes = [];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    for(const el of nodes){
+      if(blockedTags.has(el.tagName) || el.tagName === "FOREIGNOBJECT"){
+        el.remove();
+        continue;
+      }
+      for(const attr of Array.from(el.attributes)){
+        const name = attr.name.toLowerCase();
+        if(name.startsWith("on") || name === "srcdoc" || name === "formaction" && !safeUrl(attr.value)){
+          el.removeAttribute(attr.name);
+          continue;
+        }
+        if(urlAttrs.has(name) && !safeUrl(attr.value)){
+          el.removeAttribute(attr.name);
+          continue;
+        }
+        if(name === "style" && /(expression\s*\(|url\s*\(\s*['"]?\s*(javascript|vbscript):)/i.test(attr.value)){
+          el.removeAttribute(attr.name);
+        }
+      }
+    }
+  }
+
+  function sanitize(markup){
+    const template = document.createElement("template");
+    innerDesc.set.call(template, String(markup));
+    cleanNode(template.content);
+    return innerDesc.get.call(template);
+  }
+
+  Object.defineProperty(elementProto, "innerHTML", {
+    configurable: innerDesc.configurable,
+    enumerable: innerDesc.enumerable,
+    get: innerDesc.get,
+    set(value){ innerDesc.set.call(this, sanitize(value)); }
+  });
+  elementProto.insertAdjacentHTML = function(position, text){
+    return adjacent.call(this, position, sanitize(text));
+  };
+
+  // Block the legacy document.write sink as a final safeguard.
+  const originalWrite = Document.prototype.write;
+  if(originalWrite){
+    Document.prototype.write = function(){
+      const safe = Array.from(arguments).map(sanitize);
+      return originalWrite.apply(this, safe);
+    };
+  }
+  window.__xssHardeningInstalled = true;
+})();
+</script>
+
 <script>
 /* セーブデータ検証：JSON構造・型・サイズ・異常値を読み込み前に確認 */
 window.__validateHoshiSave = function(obj){
@@ -841,7 +920,7 @@ function render(){
    const key=b.dataset.action, cost=key==="brew"?2:0, energy=key==="rest"?0:(actions[key]?.energy>0?actions[key].energy:0);
    b.disabled=s.energy<Math.min(10,energy||10) || s.coins<cost;
  });
- $("logs").innerHTML=s.logs.slice(-6).reverse().map(x=>`<p>${x.replace(/\d+日目[：:]/g,"")}</p>`).join("");if(typeof renderHelBanner==="function")renderHelBanner();if(typeof refreshLimitedCharacterVisibility==="function")refreshLimitedCharacterVisibility();save();
+ {const logBox=$("logs");if(logBox){logBox.replaceChildren();s.logs.slice(-6).reverse().forEach(x=>{const p=document.createElement("p");p.textContent=String(x).replace(/\\d+日目[：:]/g,"");logBox.appendChild(p);});}}if(typeof renderHelBanner==="function")renderHelBanner();if(typeof refreshLimitedCharacterVisibility==="function")refreshLimitedCharacterVisibility();save();
 }
 const messages={
  read:["あなたは錬金術の理論書を読み進め、気になった式をノートに書き留めた。","古い錬金術書から新しい知識を見つけた。","あなたは資料を読み比べ、調合のヒントをつかんだ。"],
