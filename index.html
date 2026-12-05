@@ -3587,7 +3587,7 @@ document.addEventListener('click', function(event) {
   // 同一内容のBOSS討伐記録を既存セーブデータから1件だけ残して整理
   s.storyArchive.bossStories=s.storyArchive.bossStories&&typeof s.storyArchive.bossStories==='object'?s.storyArchive.bossStories:{};const seenBossText=new Set(),keptBossIds=new Set();for(const [bid,entry] of Object.entries(s.storyArchive.bossStories)){if(entry&&entry.title==='BOSS討伐記録 — 星灯りの勝利'){const key=String(entry.text||entry.title);if(seenBossText.has(key)){delete s.storyArchive.bossStories[bid];}else{seenBossText.add(key);keptBossIds.add(bid);}}}s.storyArchive.side=s.storyArchive.side.filter((bid,i,a)=>!keptBossIds.has(bid)||a.indexOf(bid)===i);for(const bid of keptBossIds){if(!s.storyArchive.side.includes(bid))s.storyArchive.side.push(bid);}}
  function affection(id){try{return typeof getAffinity==='function'?getAffinity(id):0}catch(e){return 0}}
- function unlocked(id){return (s.unlockedCharacters||[]).includes(id)|| (s.party||[]).includes(id)||id==='lily'||id==='crow';}
+ function unlocked(id){const owned=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];const initialOwned=['homura','raito','souma','toki','lily'];return owned.includes(id)||initialOwned.includes(id); }
  function characterSideText(c){
   const lines=Array.isArray(c.tp?.[1])?c.tp[1].filter(Boolean):[];
   const pick=lines.length?lines[Math.abs([...String(c.id)].reduce((n,ch)=>n+ch.charCodeAt(0),0))%lines.length]:'「……少しだけ、ここにいてくれる？」';
@@ -3615,6 +3615,13 @@ document.addEventListener('click', function(event) {
   return items;
  }
  function characterProfile(c){
+  // キャラクターIDからプロフィール用の個別設定を判定する
+  const isHel=c.id==='hel';
+  const isHeine=c.id==='lily';
+  const isNereo=c.id==='nereo';
+  const isLeon=c.id==='leon';
+  const isLily=c.id==='lilyflower';
+  const isLucretia=c.id==='lucrezia';
   const lines=Array.isArray(c.tp?.[1])?c.tp[1]:[];
   const all=lines.join(' ');
   const tone={
@@ -3631,43 +3638,21 @@ document.addEventListener('click', function(event) {
    mischief:'反応が速く、挑発的で負けず嫌い。退屈を嫌い、相手の力量を試すような言動をするが、認めた相手には率直。'
   };
   const first=(()=>{const candidates=['わたし','私','僕','ぼく','俺','あたし','ボク','ユズ','我'];for(const x of candidates)if(all.includes(x))return x;return '台詞からは特定できない';})();
-  const otherNames=(typeof CAST!=='undefined'?CAST:[]).filter(x=>x.id!==c.id&&all.includes(x.n)).map(x=>x.n);
-  const isNereo=c.n==='ネレオ';
-  const isLeon=c.n==='レオン';
-  const isLily=c.n==='リリィ';
-  const isLucretia=c.n==='ルクレツィア';
-  const isHel=c.n==='ヘル';
-  const isHeine=c.n==='ハイネ';
-  const relationNotes=[];
-  if(isNereo)relationNotes.push('家族：兄のラメールのみ');
-  if(isLeon)relationNotes.push('ライバル：セラをライバル視している');
-  else if(isLily){relationNotes.push('家族：いない');relationNotes.push('友人：ロザリオ');}
-  else if(isLucretia){relationNotes.push('家族：母親・父親');relationNotes.push('友人：いない');}
-  else if(isHel){relationNotes.push('家族：いない');relationNotes.push('友人：クロノス');}
-  else if(/兄さん|兄/.test(all))relationNotes.push('家族：兄にあたる人物への言及がある（台詞内の呼称を参照）');
-  if(/弟/.test(c.t+' '+all))relationNotes.push('家族：弟との関係がプロフィール・台詞に記載されている');
-  if(/相棒/.test(all+' '+c.t))relationNotes.push('相棒：相棒と呼ぶ大切な存在がいる');
-  if(/会長|生徒会/.test(c.t+' '+all))relationNotes.push('生徒会：会長・役員・書記など、学園の運営に関わる人物と接点がある');
-  if(/先輩/.test(all))relationNotes.push('先輩：台詞内で先輩と呼ぶ人物を慕う／意識している');
-  if(otherNames.length)relationNotes.push('台詞に登場する人物：'+[...new Set(otherNames)].join('、'));
-  const interests=[...new Set((c.t+' '+all).match(/錬金術|調合|薬|魔道具|研究|花|植物|森|水|海|深海|時間|お茶|剣|鍛錬|規則|書庫|本|蝶|キノコ|茸|竜|魔獣|炎|爆炎|魔法陣|呪い|毒|狼|鴉|薔薇|祈り|神|音楽|風|氷|雪|雷|人形|傀儡|封印|鎖|夢|遊び|パーティー/g)||[])];
-  const dislikes=[];
-  if(/触らないで|話しかけるなら、用件だけ/.test(all))dislikes.push('作業や研究を邪魔されること');
-  if(/規則違反|秩序|校則/.test(all))dislikes.push('規律を乱す行為');
-  if(/退屈/.test(all))dislikes.push('退屈で変化のない時間');
-  if(/怖い/.test(all))dislikes.push('不意の恐怖や苦手な状況');
-  if(!dislikes.length)dislikes.push('明確な苦手なものは未登録。今後の会話や物語で判明予定');
   const dialogue=lines.length?lines.slice(0,5).join('\n'):'セリフは未登録';
+  // 既存のプロフィール設定・登録済み台詞から推定したMBTI（創作上の解釈）
+  const mbti={
+   nereo:'ISFJ',leon:'ESTJ',lilyflower:'ISFJ',lucrezia:'INTJ',hel:'ISTP',lily:'INTP',crow:'INTJ',
+   momo:'ESFP',akatsuki:'ESFP',midori:'ENFP',luka:'ISTJ',toki:'INTP',shion:'ISTJ',ruby:'ENTP',
+   souma:'INTJ',yoru:'ISTJ',hisui:'ENTP',sora:'ENTJ',shizuku:'ENTP',homura:'ESFP',raito:'ESTP',
+   coco:'ESFJ',sakuya:'INFP',nile:'INTP',lulu:'INFP',yato:'ISTJ',ren:'ISFJ',ibuki:'ESTJ',
+   miyu:'ENFP',kuon:'ISTJ',melkior:'INFP',sera:'INFJ',kino:'INTP',sierra:'ISTJ',mint:'ISFJ',
+   noctia:'ENTP',kyle:'ENTP',verze:'INTJ',aion:'ENTP'
+  };
   return [
    '【基本情報】',`年齢：${isHel?'不詳':isHeine?'19歳':isNereo||isLeon||isLily||isLucretia?'15歳':'公式設定未登録（学年などの記載がある場合は肩書き欄を参照）'}`,`性別：${isHel?'外見は男性。ただし人間ではない堕天使のため、性別の概念がない':isHeine?'男':isNereo||isLeon?'男':isLily||isLucretia?'女':'公式設定未登録'}`,`誕生日：${isHel?'不明':isHeine?'8月5日':isNereo?'3月19日':isLeon?'3月30日':isLily?'11月4日':isLucretia?'6月7日':'未設定'}`,`身長：${isHel?'172cm':isHeine?'183cm':isNereo?'176cm':isLeon?'173cm':isLily?'152cm':isLucretia?'144cm':'未設定'}`,`所属・肩書き：${c.t}`,
    '', '【外見】',`髪型・髪色：${isHel?'黒髪':isHeine?'薄紫のロングヘア':isNereo?'黒髪。右目を前髪で隠している':isLeon?'金髪':isLily?'ペールグリーンのワンレンボブ':isLucretia?'白髪の縦ロールツイン':'立ち絵のビジュアル設定を参照（文章プロフィールには未登録）'}`,`目の色：${isHel?'赤':isHeine?'翠眼':isNereo||isLeon?'青':isLily?'ホワイト。右目から白百合が咲いている':isLucretia?'赤':'立ち絵のビジュアル設定を参照（文章プロフィールには未登録）'}`,
-   '', '【性格・人柄】',tone[c.v]||'本人の台詞や行動から読み取れる個性を持つ。交流や物語を通じて、さらに詳しい一面が明らかになる。',
-   '', '【口調・話し方】',`口調の傾向：${c.v==='cool'?'簡潔で落ち着いた言い回し':c.v==='cheer'?'明るく勢いのある話し方':c.v==='shy'?'控えめで慎重な話し方':c.v==='proud'?'自信と品格を感じさせる話し方':c.v==='sly'?'軽妙で含みのある話し方':c.v==='dreamy'?'独特の間や感性を感じさせる話し方':'柔らかく相手を気遣う話し方'}`,`一人称：${first}`,'セリフ例：',dialogue,
-   '', '【好きなこと・関心】',interests.length?interests.join('・'):'肩書き・台詞に表れている魔法や役割が主な関心分野。具体的な趣味は未登録。',
-   '', '【苦手・嫌いなこと】',dislikes.join('・'),
-   '', '【人間関係】',relationNotes.length?relationNotes.join('\n'):'家族・友人・ライバル・相棒の詳細は未登録。関連人物との会話やサイドストーリーで順次追加予定。',
-   '', '【図鑑メモ】',`属性：${(typeof getElements==='function'?getElements(c.id):[]).join('・')||'未登録'}`,`好感度：${Math.floor(affection(c.id))}`,`加入状況：${unlocked(c.id)?'加入済み':'未加入'}`,
-   '', '※年齢・誕生日・身長・外見色など、ゲーム内に確定データがない項目は推測で埋めず「未設定」としています。'
+   '', '【MBTI】',`MBTI：${mbti[c.id]||'未判定'}`,
+   '', '【口調・話し方】',`一人称：${first}`,'セリフ例：',dialogue,
   ].join('\n');
  }
  function openReader(title,text){$('storyReaderTitle').textContent=String(title??'').replace(/\\n/g,'\n');$('storyReaderText').textContent=String(text??'').replace(/\\n/g,'\n');$('storyReader').hidden=false;$('storyReader').scrollIntoView({behavior:'smooth',block:'nearest'});}
@@ -3680,7 +3665,7 @@ document.addEventListener('click', function(event) {
   main.dataset.count=String(mainChapters.filter(x=>wins>=x.need).length);
   $('storySide').innerHTML=sides.length?sides.map(x=>`<div class="story-card"><b>${esc(x.title)}</b><p class="story-muted">${esc(x.why)}</p><button type="button" data-read-side="${esc(x.id)}">読む</button></div>`).join(''):'<p>未読のサイドストーリーはありません。キャラクター加入や好感度上昇、BOSS撃破で新しい物語が解放されます。</p>';
   const chars=(typeof CAST!=='undefined'?CAST:[]);
-  $('storyDex').innerHTML='<div class="story-dex-tools"><button type="button" id="toggleCharacterDex">'+(s.storyArchive.dexHidden?'図鑑を表示する':'図鑑を非表示にする')+'</button><span class="story-muted">表示状態はセーブデータに保存されます。</span></div><div class="story-grid story-dex-grid '+(s.storyArchive.dexHidden?'is-hidden':'')+'">'+chars.map(c=>`<div class="story-card"><b>${esc(c.n)}</b><p>${esc(c.t)}</p><p class="story-muted">${unlocked(c.id)?'加入済み':'未加入'} ／ 好感度 ${Math.floor(affection(c.id))}</p><p>${esc((Array.isArray(c.tp?.[1])?c.tp[1][0]:'プロフィール情報を調査中。'))}</p><button type="button" data-char-info="${esc(c.id)}">詳しいプロフィール</button></div>`).join('')+'</div>';
+  $('storyDex').innerHTML='<div class="story-dex-tools"><button type="button" id="toggleCharacterDex">'+(s.storyArchive.dexHidden?'図鑑を表示する':'図鑑を非表示にする')+'</button><span class="story-muted">表示状態はセーブデータに保存されます。</span></div><div class="story-grid story-dex-grid '+(s.storyArchive.dexHidden?'is-hidden':'')+'">'+chars.map(c=>`<div class="story-card"><b>${esc(c.n)}</b><p>${esc(c.t)}</p><p class="story-muted">${unlocked(c.id)?'入手済み':'未入手'} ／ 好感度 ${Math.floor(affection(c.id))}</p><p>${esc((Array.isArray(c.tp?.[1])?c.tp[1][0]:'プロフィール情報を調査中。'))}</p>${unlocked(c.id)?`<button type="button" data-char-info="${esc(c.id)}">詳しいプロフィール</button>`:'<button type="button" disabled>未入手</button>'}</div>`).join('')+'</div>';
   const readEntries=[...mainChapters.filter(ch=>s.storyArchive.readMain.includes(ch.id)).map(ch=>({kind:'main',id:ch.id,title:ch.title,text:ch.text})),...sideItems().filter(x=>s.storyArchive.readSide.includes(x.id)).map(x=>({...x,kind:'side'}))];
   $('storyRead').innerHTML=readEntries.length?readEntries.map(x=>`<div class="story-card"><b>${esc(x.title)}</b><p class="story-muted">${x.kind==='main'?'メインストーリー':'サイドストーリー'}・読了済み</p><button type="button" data-reread="${esc(x.kind+':'+x.id)}">読み返す</button></div>`).join(''):'<p>読了済みの物語はまだありません。読み終えたストーリーはここに保管されます。</p>';
   save();
@@ -3691,7 +3676,7 @@ document.addEventListener('click', function(event) {
   const m=e.target.closest('[data-read-main]');if(m){const ch=mainChapters.find(x=>x.id===m.dataset.readMain);if(ch){openReader(ch.title,ch.text);if(!s.storyArchive.readMain.includes(ch.id))s.storyArchive.readMain.push(ch.id);render();}return;}
   const sd=e.target.closest('[data-read-side]');if(sd){const x=sideItems().find(y=>y.id===sd.dataset.readSide);if(x){openReader(x.title,x.text);if(!s.storyArchive.readSide.includes(x.id))s.storyArchive.readSide.push(x.id);render();}return;}
   const rr=e.target.closest('[data-reread]');if(rr){const [kind,id]=rr.dataset.reread.split(':');const ch=kind==='main'?mainChapters.find(x=>x.id===id):sideItems().find(x=>x.id===id);if(ch)openReader(ch.title,ch.text);return;}
-  const ci=e.target.closest('[data-char-info]');if(ci){const c=CAST.find(x=>x.id===ci.dataset.charInfo);if(c)openReader(c.n+' — 詳細プロフィール',characterProfile(c));return;}
+  const ci=e.target.closest('[data-char-info]');if(ci){const c=CAST.find(x=>x.id===ci.dataset.charInfo);if(c&&unlocked(c.id))openReader(c.n+' — 詳細プロフィール',characterProfile(c));return;}
  });
  $('storyReaderClose').addEventListener('click',()=>$('storyReader').hidden=true);
  const prevRender=typeof render==='function'?render:null;
