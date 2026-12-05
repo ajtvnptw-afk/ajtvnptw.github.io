@@ -1482,7 +1482,7 @@ const consumableCatalog=[
 function ensureConsumables(){s.consumables=s.consumables&&typeof s.consumables==="object"?s.consumables:{};for(const x of consumableCatalog)s.consumables[x.id]=Math.max(0,Number(s.consumables[x.id])||0);}
 function syncGachaCoins(){const a=$("gachaCoins"),b=$("coinCount");if(a)a.textContent=s.coins;if(b)b.textContent=s.coins;}
 function gachaPull(count=1){
- count=Math.max(1,Math.min(10,Math.floor(Number(count)||1)));
+ count=Math.max(1,Math.min(100,Math.floor(Number(count)||1)));
  const price=5000*count;
  if(s.coins<price){$("gachaResult").className="gacha-result bad";$("gachaResult").textContent=`コインが足りません。${count}回には${price.toLocaleString("ja-JP")}コイン必要です。`;return;}
  s.coins-=price;ensureEquipment();ensureConsumables();ensureGrowth();
@@ -3773,6 +3773,16 @@ function seaBattle(){
  ];
  s.unlockedCharacters=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];
  const available=seaChars.filter(c=>!s.unlockedCharacters.includes(c.id));
+ // 住人が敵として出現する場合の専用基礎値。加入キャラ用の成長値とは分離し、
+ // 通常魔物と同じ難易度帯に収める。
+ const residentEnemyBases={
+  sea_shark:["水",12000,4200,2600,3500],
+  sea_clione:["水",10500,2500,1900,5600],
+  sea_jelly:["水",10200,2200,1800,5900],
+  sea_orca:["水",14500,4800,3200,2600],
+  sea_octo:["水",11800,2800,2500,5500],
+  sea_shrimp:["水",11200,4300,2100,3800]
+ };
  const usedResidents=new Set(),foes=[];
  for(let i=0;i<count;i++){
    // Character encounters are more frequent; Orca receives extra selection weight so he is not effectively absent.
@@ -3782,27 +3792,28 @@ function seaBattle(){
    if(residentAppears){
      const weighted=candidates.flatMap(ch=>Array(ch.id==="sea_orca"?4:1).fill(ch));
      c=weighted[Math.floor(Math.random()*weighted.length)];
-     usedResidents.add(c.id);q=c.base;name=c.name;desc=`${c.title}が深海から姿を現した！`;
+     usedResidents.add(c.id);q=residentEnemyBases[c.id]||["水",10000,2800,2200,2600];name=c.name;desc=`${c.title}が深海から姿を現した！`;
      tactic=["guardian","skirmisher","hexer","berserker","commander","assassin"][seaChars.indexOf(c)];
      image=seaById[c.id]?.image||"";
    }
    else{const m=common[Math.floor(Math.random()*common.length)];q=m.base;name=m.name;desc=m.title+"が行く手を阻む！";tactic=m.tactic;}
-   const hp=Math.round(q[1]*scale*(c?1.8:1)*(i?(.88+Math.random()*.18):1));
-   foes.push({name,desc,hp,hpNow:hp,atk:Math.round(q[2]*scale*(c?.72:.42)),def:Math.round(q[3]*scale*(c?1.7:1)),magic:Math.round(q[4]*scale*(c?1.8:1)),coins:Math.round(300+lv*18),knowledge:Math.round(65+lv*4),exp:Math.round(125+lv*9),drops:["sea_tide_spear","sea_coral_robe","sea_pearl_charm"],element:"水",tier:Math.min(10,5+Math.floor(lv/10)),tactic,seaCharacterId:c?.id,seaImage:image,boss:!c&&Math.random()<.035});
+   // 住人も通常魔物と同じ倍率で敵化し、遭遇時の急激な難易度上昇を防ぐ。
+   const hp=Math.round(q[1]*scale*(i?(.88+Math.random()*.18):1));
+   foes.push({name,desc,hp,hpNow:hp,atk:Math.round(q[2]*scale*.42),def:Math.round(q[3]*scale),magic:Math.round(q[4]*scale*.42),coins:Math.round(300+lv*18),knowledge:Math.round(65+lv*4),exp:Math.round(125+lv*9),drops:["sea_tide_spear","sea_coral_robe","sea_pearl_charm"],element:"水",tier:Math.min(10,5+Math.floor(lv/10)),tactic,seaCharacterId:c?.id,seaImage:image,boss:!c&&Math.random()<.035});
  }
  const party=s.party.map(id=>{const st=getStats(id);return{id,name:getChar(id).name,hp:st.hp,maxHp:st.hp,mp:30+st.magic,maxMp:30+st.magic,status:{},hate:id==="toki"?1000:0};});
  s.battle={active:true,foe:foes[0],foes,party,potions:2,turn:0,seaKingdomBattle:true};
- combatLog(`🌊 海底王国で${foes.map(f=>f.name).join("、")}が立ちはだかった！（加入済みの住人は出現せず、同じ住人は1戦闘に1体まで）水属性の環境効果が発動！`);renderCombat();render();save();
+ combatLog(`🌊 海底王国で${foes.map(f=>f.name).join("、")}が立ちはだかった！（加入済みの住人は出現せず、同じ住人は1戦闘に1体まで）水属性は能力値が上昇し、その他の属性は通常の環境補正を受ける！`);renderCombat();render();save();
 }
 const oldStartBattle=startBattle;startBattle=function(){if(s.activeArea==="sea")return seaBattle();return oldStartBattle();};
-const oldStats=getStats;getStats=function(id){const st=oldStats(id);if(s.activeArea==="sea"){const els=st.elements||getElements(id),water=els.includes("水"),fire=els.includes("火"),m=fire?0:water?1.5:.5;for(const k of ["hp","atk","def","magic"])st[k]=Math.max(1,Math.round(st[k]*m));}return st;};
-const oldAllowed=foeDamageAllowed;foeDamageAllowed=function(f,e="無",a=false){if(s.activeArea==="sea"&&s.battle?.active&&e==="火")return false;return oldAllowed(f,e,a);};
+const oldStats=getStats;getStats=function(id){const st=oldStats(id);if(s.activeArea==="sea"){const els=st.elements||getElements(id),water=els.includes("水"),fire=els.includes("火"),m=water?1.5:.5;for(const k of ["hp","atk","def","magic"])st[k]=Math.max(1,Math.round(st[k]*m));}return st;};
+const oldAllowed=foeDamageAllowed;foeDamageAllowed=function(f,e="無",a=false){return oldAllowed(f,e,a);};
 const oldEnemy=enemyTurn;enemyTurn=function(){oldEnemy();const b=s.battle;if(b?.active&&b.seaKingdomBattle){for(const u of b.party){if(u.hp<=0||!getElements(u.id).includes("水"))continue;u.hp=Math.min(u.maxHp,u.hp+Math.max(1,Math.round(u.maxHp*.025)));u.mp=Math.min(u.maxMp,u.mp+Math.max(1,Math.round(u.maxMp*.025)));}}};
 const seaOriginalRollDrop=rollDrop;rollDrop=function(foe){if(s.battle?.seaKingdomBattle){const seaGear=new Set(["sea_tide_spear","sea_coral_robe","sea_pearl_charm"]);return seaOriginalRollDrop({...foe,drops:(foe.drops||[]).filter(id=>seaGear.has(id))});}return seaOriginalRollDrop(foe);};
 const oldVictory=finishVictory;finishVictory=function(){const b=s.battle,sea=!!b?.seaKingdomBattle,defeated=sea?(b.foes||[b.foe]).filter(f=>f.hpNow<=0):[];oldVictory();if(sea){ensureSea();let drops=[];for(const f of defeated){if(Math.random()<.18){const x=["潮騒の強化珊瑚","深海の覚醒真珠","蒼海の魔石","深海鋼"][Math.floor(Math.random()*4)];s.seaMaterials[x]=(s.seaMaterials[x]||0)+1;drops.push(x+"×1");}if(Math.random()<.22){const x=["真珠貝","海藻","深海エビ","珊瑚塩"][Math.floor(Math.random()*4)];s.seaIngredients[x]=(s.seaIngredients[x]||0)+1;drops.push(x+"×1");}if(Math.random()<.035){const x=["海王のブイヤベース","珊瑚サラダ","深海エビの香草焼き"][Math.floor(Math.random()*3)];if(!s.seaRecipes.includes(x)){s.seaRecipes.push(x);drops.push("料理レシピ「"+x+"」");}}if(f.seaCharacterId){const c=seaById[f.seaCharacterId];s.unlockedCharacters=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];if(c&&!s.unlockedCharacters.includes(c.id)){s.seaRecruitPity=Math.max(0,Number(s.seaRecruitPity)||0)+1;const recruited=Math.random()<.25||s.seaRecruitPity>=8;if(recruited){s.unlockedCharacters.push(c.id);s.seaRecruitPity=0;drops.push("✨ "+c.name+"が仲間になった！【加入確定】");}else{drops.push("🌊 "+c.name+"はあなたに興味を示している……（住人撃破 "+s.seaRecruitPity+"/8・8人目で加入確定）");}}else if(c){s.seaMaterials["深海の覚醒真珠"]=(s.seaMaterials["深海の覚醒真珠"]||0)+1;drops.push("深海の覚醒真珠×1");}}}if(drops.length)combatLog((s.battle.log||"")+"\\n🌊 海底王国の追加報酬："+drops.join("、"));s.activeArea="sea";setupParty();renderSea();save();}};
 const oldBars=battleBars;battleBars=function(){oldBars();const b=s.battle;if(!b?.active||!b.seaKingdomBattle)return;document.querySelectorAll("#battleBars .battle-unit").forEach((el,i)=>{const f=(b.foes||[])[i];if(f?.seaImage){const img=document.createElement("img");img.src=f.seaImage;img.alt=f.name;img.style.cssText="width:74px;height:74px;object-fit:cover;border-radius:8px;float:left;margin:0 10px 6px 0";el.prepend(img);}});};
-const oldAct=actWithUnit;actWithUnit=function(i,skill=false){const u=s.battle?.party?.[i];if(s.activeArea==="sea"&&s.battle?.active&&u&&getElements(u.id)[0]==="火"){combatLog(`${u.name}の火属性攻撃は海底王国の水の結界に阻まれた！`);enemyTurn();renderCombat();save();return;}return oldAct(i,skill);};
-const oldEnhanced=useEnhancedSkill;useEnhancedSkill=function(i,slot){const u=s.battle?.party?.[i];if(s.activeArea==="sea"&&s.battle?.active&&u&&getElements(u.id)[0]==="火"&&slot!==2){combatLog(`${u.name}の火属性攻撃は海底王国の水の結界に阻まれた！`);enemyTurn();renderCombat();render();save();return;}return oldEnhanced(i,slot);};
+const oldAct=actWithUnit;actWithUnit=function(i,skill=false){return oldAct(i,skill);};
+const oldEnhanced=useEnhancedSkill;useEnhancedSkill=function(i,slot){return oldEnhanced(i,slot);};
 const oldSkill=useNewSkill;useNewSkill=function(i,kind){if(!/^sea_/.test(kind))return oldSkill(i,kind);const b=s.battle,u=b?.party?.[i];if(!b?.active||!u||u.hp<=0)return;const cost=kind.endsWith("1")?450:kind.endsWith("2")?600:1050;if(u.mp<cost)return;u.mp-=cost;const foes=(b.foes||[b.foe]).filter(f=>f.hpNow>0),allies=b.party.filter(x=>x.hp>0),st=getStats(u.id),id=u.id;let total=0,msg="";if(kind.endsWith("1")){const f=foes[0];if(f){const d=Math.round((st.magic+st.atk)*1.35);f.hpNow=Math.max(0,f.hpNow-d);msg=`${u.name}の専用技！${f.name}に${d}ダメージ！`;}}else if(kind.endsWith("2")){if(id==="sea_clione"||id==="sea_jelly"){for(const x of allies)x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.16));msg=`${u.name}の守護技！味方全体のHPを16%回復！`;}else{for(const x of allies){x.status=x.status||{};x.status.seaGuard=2;}msg=`${u.name}の守護技！味方全体の防御を2ターン強化！`;}}else{for(const f of foes){const d=Math.round(st.magic*6.4+st.atk*1.2);f.hpNow=Math.max(0,f.hpNow-d);total+=d;}if(id==="sea_jelly"||id==="sea_octo")for(const f of foes)f.bound=Math.max(f.bound||0,2);if(id==="sea_shrimp")for(const x of allies){x.status=x.status||{};x.status.seaHaste=2;}msg=`${u.name}の必殺技！！敵全体に${total}ダメージ！`;}combatLog(msg);if(!foes.some(f=>f.hpNow>0))finishVictory();else enemyTurn();renderCombat();render();save();};
 for(const c of seaChars){roster.push({id:c.id,name:c.name,title:c.title});battleStats[c.id]=c.base;characterElements[c.id]=["水"];LATEST_SKILLS[c.id]=c.skills;}
 if(typeof setupParty==="function")setupParty();
