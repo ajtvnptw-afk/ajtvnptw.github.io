@@ -741,7 +741,17 @@ try {
  }
  s.day=Math.max(1,Math.floor(s.day)); s.timeIdx=Number.isInteger(s.timeIdx)&&s.timeIdx>=0&&s.timeIdx<TIMES.length?s.timeIdx:0; s.moves=Infinity; s.playerLevel=s.playerLevel||1; s.playerExp=s.playerExp||0; if(typeof s.playerName!=="string"||!s.playerName.trim()||s.playerName.trim()==="ハイネ")s.playerName="";
  s.playerGender=(typeof s.playerGender==="string"&&["男性","女性","その他・未設定"].includes(s.playerGender))?s.playerGender:"その他・未設定";
-} catch(e) { s=cloneInitial(); }
+} catch(e) {
+  try {
+    const backup=JSON.parse(localStorage.getItem("hoshiLibrarySave.backup")||"null");
+    s=backup&&typeof backup==="object"&&!Array.isArray(backup)
+      ? {...cloneInitial(),...backup}
+      : cloneInitial();
+    console.warn("保存データを読み込めなかったため、自動バックアップから復旧しました。",e);
+  } catch(_backupError) {
+    s=cloneInitial();
+  }
+}
 s.unlockedCharacters=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];s.helPity=Math.max(0,Number(s.helPity)||0);
  const $=id=>document.getElementById(id);
 const clamp=(v,min=0,max=100)=>Math.max(min,Math.min(max,v));
@@ -1411,7 +1421,7 @@ function useRainier(i,kind){const b=s.battle,u=b?.party?.[i];if(!b?.active||!u||
 function useSpecial(i,kind){const b=s.battle,u=b?.party?.[i];if(!b?.active||!u||u.hp<=0)return;const costs={charm:100,bind:140,guard:180,heine:120};if(u.mp<(costs[kind]||0))return;u.mp-=costs[kind]||0;u.status=u.status||{};if(kind==="charm"){const foe=(b.foes||[b.foe]).find(f=>f.hpNow>0);if(foe)foe.charmedBy=u.id,foe.charmTurns=3;combatLog(`${u.name}の魅了！敵は3ターン${u.name}を攻撃しない。`);}else if(kind==="bind"){(b.foes||[b.foe]).forEach(f=>{if(f.hpNow>0)f.bound=3;});combatLog("拘束！敵全体が3ターン行動不能。");}else if(kind==="guard"){b.absoluteGuard=3;u.hate=(u.hate||0)+50;combatLog("絶対防御！3ターン味方全員へのダメージを無効化。");}else{const party=b.party.filter(x=>x.hp>0),weak=party.filter(x=>x.hp<x.maxHp*.65||x.mp<x.maxMp*.5||Object.values(x.status||{}).some(v=>v>0));const t=weak.sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0];if(t){t.hp=Math.min(t.maxHp,t.hp+Math.round(t.maxHp*.35));t.mp=Math.min(t.maxMp,t.mp+15);t.status={};combatLog(`ハイネが自作ポーションを使い、${t.name}のHP・MP・状態異常を回復！`);}else{const foe=(b.foes||[b.foe]).find(f=>f.hpNow>0);if(foe){const effect=["sleep","stun","weaken","poison"][Math.floor(Math.random()*4)];foe[effect]=3;combatLog(`ハイネの薬で${foe.name}は${{sleep:"睡眠",stun:"麻痺",weaken:"弱体化",poison:"毒"}[effect]}状態！`);}}}enemyTurn();renderCombat();render();save();}
 function fight(action){const b=s.battle;if(!b?.active)return;if(action==="escape"){b.active=false;combatLog("戦闘から撤退した。パーティーを整えて再挑戦しよう。");}else if(action==="potion"){if(b.potions<1)return;b.potions--;b.party.forEach(u=>{if(!(u.status?.curse>0)){u.hp=Math.min(u.maxHp,u.hp+35);u.mp=Math.min(u.maxMp,u.mp+8);}});combatLog("回復薬を使った！ パーティー全員のHPが35、MPが8回復。");}renderCombat();render();save();}
 function coinBalance(){const value=Number(s.coins);return Number.isFinite(value)?Math.max(0,Math.floor(value)):0;}
-function renderHelBanner(){const ids=LIMITED_IDS,remaining=ids.filter(id=>!s.unlockedCharacters.includes(id)),st=$("helBannerStatus"),btn=$("helPull"),coins=coinBalance();if(st)st.textContent=`所持コイン：${coins.toLocaleString("ja-JP")}枚｜限定キャラ加入：${ids.length-remaining.length}/${ids.length}人｜未加入 ${remaining.length}人｜共通天井まであと${Math.max(0,100-s.helPity)}回`;if(btn)btn.disabled=remaining.length===0||coins<100000;}
+function renderHelBanner(){const ids=LIMITED_IDS,remaining=ids.filter(id=>!s.unlockedCharacters.includes(id)),st=$("helBannerStatus"),btn=$("helPull"),coins=coinBalance();if(st)st.textContent=`所持コイン：${coins.toLocaleString("ja-JP")}枚｜限定キャラ加入：${ids.length-remaining.length}/${ids.length}人｜未加入 ${remaining.length}人｜共通天井まであと${Math.max(0,100-s.helPity)}回`;if(btn)btn.disabled=remaining.length===0||coins<50000;}
 function helPull(){s.coins=coinBalance();const remaining=LIMITED_IDS.filter(id=>!s.unlockedCharacters.includes(id));if(!remaining.length){$("helResult").textContent=`限定キャラクター全員（${LIMITED_IDS.length}人）は加入済みです！`;renderHelBanner();return;}if(coinBalance()<50000){$("helResult").className="gacha-result bad";$("helResult").textContent=`コインが足りない！ 現在${coinBalance().toLocaleString("ja-JP")}枚です。1回につき50,000コイン必要です。`;renderHelBanner();return;}s.coins=coinBalance()-50000;s.helPity++;const hit=Math.random()<remaining.length*.01||s.helPity>=100;let msg;if(hit){const id=remaining[Math.floor(Math.random()*remaining.length)];s.unlockedCharacters.push(id);s.helPity=0;const name=getChar(id).name;msg=`🌑✨【最高レア確定！】「${name}」が降臨！ 限定キャラクターが仲間になった！`;$("helResult").className="gacha-result legendary";}else{msg=`召喚失敗……星蝕の魔法陣が揺らめいた。共通天井まであと${100-s.helPity}回。`;$("helResult").className="gacha-result";}$("helResult").textContent=msg;s.logs.push(s.day+"日目：星蝕限定召喚："+msg);render();renderShop();setupPartyRefresh();renderHelBanner();refreshLimitedCharacterVisibility();save();syncGachaCoins();}function setupPartyRefresh(){
  const available=availablePartyRoster();
  const validIds=available.map(c=>c.id);
@@ -3999,4 +4009,177 @@ ensureSea();renderSea();
  .team-unit:hover,.party-card:hover,.shop-item:hover,.gf-card:hover{border-color:#9b83c3;box-shadow:0 5px 16px #09091455}
 }
 </style>
+
+<script>
+/* === 安全性・整合性修正パッチ === */
+(function(){
+  "use strict";
+  const SAVE_KEY = "hoshiLibrarySave";
+  const BACKUP_KEY = "hoshiLibrarySave.backup";
+  const byId = id => document.getElementById(id);
+
+  // 勝利処理を最終段で一元ガードする。
+  // 双子ボスの初回全滅時は勝利報酬チェーンへ入らず、復活だけを処理する。
+  if (typeof finishVictory === "function") {
+    const previousFinishVictory = finishVictory;
+    finishVictory = function(){
+      const battle = s && s.battle;
+      if (!battle || !battle.active) return;
+
+      const foes = Array.isArray(battle.foes) ? battle.foes : (battle.foe ? [battle.foe] : []);
+      const allDefeated = foes.length > 0 && foes.every(f => Number(f.hpNow) <= 0);
+
+      if (battle.alchemyBoss && !battle.twinReviveUsed && allDefeated) {
+        battle.twinReviveUsed = true;
+        const survivor = foes.find(f => f.alchemyTwin === "elsia") || foes[0];
+        survivor.hpNow = Math.max(1, Math.round((Number(survivor.hp) || Number(survivor.hpNow) || 1) * 0.30));
+        if (typeof combatLog === "function") {
+          combatLog("双子の魂が共鳴！ エルシアがHP30%で蘇生した。勝利報酬は最終撃破後に確定します。");
+        }
+        if (typeof renderCombat === "function") renderCombat();
+        if (typeof render === "function") render();
+        if (typeof save === "function") save();
+        return;
+      }
+
+      // 多重クリック・複数ラッパー・同一ターン内の再呼び出しを抑止。
+      if (battle._victoryCommitted) return;
+      battle._victoryCommitted = true;
+      try {
+        return previousFinishVictory.apply(this, arguments);
+      } catch (err) {
+        battle._victoryCommitted = false;
+        console.error("勝利処理でエラーが発生しました。再試行可能な状態に戻しました。", err);
+        throw err;
+      }
+    };
+  }
+
+  // 現在の有効なセーブを保存する直前に、直前世代の正常なJSONを1世代バックアップ。
+  if (typeof save === "function") {
+    const previousSave = save;
+    save = function(){
+      try {
+        const current = localStorage.getItem(SAVE_KEY);
+        if (current) {
+          const parsed = JSON.parse(current);
+          if (validSaveObject(parsed)) {
+            localStorage.setItem(BACKUP_KEY, current);
+          }
+        }
+      } catch (err) {
+        console.warn("セーブのバックアップを作成できませんでした。通常保存は続行します。", err);
+      }
+      return previousSave.apply(this, arguments);
+    };
+  }
+
+  function downloadText(filename, text){
+    const blob = new Blob([text], {type:"application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function validSaveObject(obj){
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+    const hasKnownField = ["coins","day","playerLevel","unlockedCharacters","equipmentOwned","party","logs"]
+      .some(k => Object.prototype.hasOwnProperty.call(obj, k));
+    if (!hasKnownField) return false;
+    for (const k of ["coins","day","playerLevel","playerExp","helPity","battleWins"]) {
+      if (k in obj && (!Number.isFinite(Number(obj[k])) || Number(obj[k]) < 0)) return false;
+    }
+    for (const k of ["unlockedCharacters","equipmentOwned","party","logs"]) {
+      if (k in obj && !Array.isArray(obj[k])) return false;
+    }
+    return true;
+  }
+
+  function addSaveTools(){
+    if (byId("saveRecoveryPanel")) return;
+    const anchor = byId("logs")?.parentElement || document.querySelector("main") || document.body;
+    if (!anchor) return;
+    const panel = document.createElement("section");
+    panel.id = "saveRecoveryPanel";
+    panel.style.cssText = "margin:18px 0;padding:14px;border:1px solid #7892aa;border-radius:12px;background:rgba(100,130,160,.08)";
+    panel.innerHTML = `
+      <h3 style="margin:0 0 8px">セーブデータ管理</h3>
+      <p style="margin:0 0 10px">JSON形式でバックアップできます。復元前に現在のデータを自動でバックアップします。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="exportSaveButton">セーブをバックアップ</button>
+        <button type="button" id="restoreBackupButton">直前の自動バックアップから復元</button>
+        <button type="button" id="importSaveButton">JSONファイルから復元</button>
+        <input type="file" id="importSaveFile" accept=".json,application/json" hidden>
+      </div>
+      <p id="saveRecoveryStatus" role="status" aria-live="polite" style="margin:9px 0 0"></p>`;
+    anchor.appendChild(panel);
+
+    byId("exportSaveButton").addEventListener("click", function(){
+      try {
+        if (typeof save === "function") save();
+        const data = localStorage.getItem(SAVE_KEY);
+        if (!data) throw new Error("保存データがありません");
+        JSON.parse(data);
+        downloadText("hoshiLibrarySave-backup.json", data);
+        byId("saveRecoveryStatus").textContent = "バックアップファイルを作成しました。";
+      } catch(err) {
+        byId("saveRecoveryStatus").textContent = "バックアップ失敗：" + err.message;
+      }
+    });
+
+    byId("restoreBackupButton").addEventListener("click", function(){
+      try {
+        const backup = localStorage.getItem(BACKUP_KEY);
+        if (!backup) throw new Error("自動バックアップがありません");
+        const parsed = JSON.parse(backup);
+        if (!validSaveObject(parsed)) throw new Error("バックアップの形式または内容が不正です");
+        const current = localStorage.getItem(SAVE_KEY);
+        if (current) {
+          try { if (validSaveObject(JSON.parse(current))) localStorage.setItem(BACKUP_KEY + ".beforeRestore", current); } catch(_){}
+        }
+        localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+        byId("saveRecoveryStatus").textContent = "バックアップを復元しました。再読み込みします。";
+        location.reload();
+      } catch(err) {
+        byId("saveRecoveryStatus").textContent = "復元失敗：" + err.message;
+      }
+    });
+
+    byId("importSaveButton").addEventListener("click", () => byId("importSaveFile").click());
+    byId("importSaveFile").addEventListener("change", async function(){
+      const file = this.files && this.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 5 * 1024 * 1024) throw new Error("ファイルが大きすぎます（上限5MB）");
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!validSaveObject(parsed)) throw new Error("このファイルは有効なセーブデータではありません");
+        const current = localStorage.getItem(SAVE_KEY);
+        if (current) {
+          try { if (validSaveObject(JSON.parse(current))) localStorage.setItem(BACKUP_KEY, current); } catch(_){}
+        }
+        localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+        byId("saveRecoveryStatus").textContent = "復元しました。再読み込みします。";
+        location.reload();
+      } catch(err) {
+        byId("saveRecoveryStatus").textContent = "インポート失敗：" + err.message;
+      } finally {
+        this.value = "";
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", addSaveTools, {once:true});
+  } else {
+    addSaveTools();
+  }
+})();
+</script>
+
 </body></html>
