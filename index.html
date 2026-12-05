@@ -410,6 +410,40 @@ footer{color:#9c94b4;font-size:12px;text-align:center;margin:18px}
   }
 }
 </style>
+
+<style id="battle-display-improvements">
+.battle-unit-heading,.battle-member-heading,.battle-resource-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.battle-unit-heading b{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap}
+.battle-value{white-space:nowrap;font-variant-numeric:tabular-nums;color:#ffe3b5}
+.battle-value small,.battle-resource-label small{font-size:11px;color:#bcb8d0;font-weight:500}
+.battle-reward{display:block;margin-top:10px;color:#d8c9ef}
+.team-unit{min-width:0}
+.battle-member-heading{margin-bottom:7px}
+.battle-member-heading>b{font-size:15px}
+.battle-level{font-size:12px;color:#c7b7ed;margin-left:4px}
+.battle-alive-state{font-size:11px;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.battle-alive-state.is-alive{background:#183d35;color:#a9f0d4}
+.battle-alive-state.is-down{background:#542a39;color:#ffd0d8}
+.battle-resource{margin:10px 0}
+.battle-resource-label{font-size:12px;margin-bottom:5px;font-variant-numeric:tabular-nums}
+.battle-resource-label>b{min-width:42px}
+.battle-resource-label>strong{margin-left:auto;font-size:13px}
+.battle-resource-label>span{min-width:38px;text-align:right;color:#d7d0e8}
+.battle-track.battle-hp-track,.battle-track.battle-mp-track{height:11px;margin-top:0;background:#39364e;border:1px solid #ffffff18}
+.battle-hp-fill{background:linear-gradient(90deg,#b83e58,#f18b8b)}
+.battle-hp-fill.low{background:linear-gradient(90deg,#c36a36,#f4bb68)}
+.battle-hp-fill.critical{background:linear-gradient(90deg,#a91f3e,#ff647d)}
+.battle-hp-fill.healthy{background:linear-gradient(90deg,#27866b,#72d6a5)}
+.battle-mp-fill{background:linear-gradient(90deg,#386fc4,#83c9ff)}
+.battle-status-area{display:flex;align-items:flex-start;gap:8px;margin:10px 0 12px;flex-wrap:wrap}
+.battle-status-title{font-size:11px;color:#c9c2dc;padding-top:4px;min-width:28px}
+.battle-status-list{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+.battle-status-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:7px;background:#563047;border:1px solid #a96b87;color:#ffe0eb;font-size:11px;line-height:1.25}
+.battle-status-chip small{font-size:10px;color:#f7c4d8}
+.battle-no-status{font-size:11px;color:#9fd8b9;background:#203c34;padding:4px 8px;border-radius:7px}
+.team-unit.down{opacity:.72}
+@media(max-width:600px){.battle-bars{grid-template-columns:1fr;gap:8px}.battle-unit,.team-unit{padding:9px}.battle-resource-label{font-size:11px}}
+</style>
 </head>
 <body>
 <div aria-labelledby="nameTitle" aria-modal="true" class="name-gate" id="nameGate" role="dialog">
@@ -973,15 +1007,15 @@ const foes=[
  {name:"森のスライム",tier:0,desc:"草むらから森のスライムが飛び出してきた！",hp:8000,atk:40,coins:18,knowledge:6,exp:24,drops:["slime_ring","moss_cloak","foe_slime_weapon","foe_slime_armor","foe_slime_charm"],element:"水"},
  {name:"風切りコウモリ",tier:1,desc:"遺跡の天井から風切りコウモリが襲いかかる！",hp:14000,atk:70,coins:30,knowledge:10,exp:38,drops:["wind_dagger","bat_wing_charm","foe_bat_weapon","foe_bat_armor","foe_bat_charm"],element:"風",tactic:"skirmisher"},
  {name:"闇のゴーレム",tier:2,desc:"地面が揺れ、闇のゴーレムが立ちはだかった！",hp:24000,atk:110,coins:48,knowledge:16,exp:56,drops:["golem_blade","obsidian_armor","dark_core","foe_golem_weapon","foe_golem_armor","foe_golem_charm"],element:"土",tactic:"guardian"},
- {name:"血喰いの処刑者",desc:"傷ついた者の血を嗅ぎつける処刑者が現れた！",hp:6800,atk:420,coins:180,knowledge:55,exp:180,drops:["dark_core","foe_executioner_weapon","foe_executioner_armor","foe_executioner_charm"],element:"闇",tactic:"assassin",tier:3},
- {name:"深淵の呪術師",desc:"深淵の呪術師が黒い霧をまとい、呪詛を唱え始めた！",hp:14500,atk:620,coins:320,knowledge:90,exp:320,drops:["obsidian_armor","foe_hexer_weapon","foe_hexer_armor","foe_hexer_charm"],element:"毒",tactic:"hexer",tier:4},
- {name:"古代機巧兵器",desc:"封印されていた古代兵器が再起動した！",hp:28000,atk:880,coins:520,knowledge:140,exp:520,drops:["golem_blade","foe_machine_weapon","foe_machine_armor","foe_machine_charm"],element:"雷",tactic:"guardian",tier:5},
- {name:"魂喰らいの女王",desc:"魂を喰らう女王が、味方の生命力を狙っている！",hp:52000,atk:1250,coins:850,knowledge:220,exp:850,drops:["dark_core","foe_queen_weapon","foe_queen_armor","foe_queen_charm"],element:"闇",tactic:"drainer",tier:6},
- {name:"災厄の双頭竜",desc:"二つの頭を持つ災厄の竜が炎と毒を吐く！",hp:92000,atk:1780,coins:1300,knowledge:340,exp:1300,drops:["obsidian_armor","dark_core","foe_dragon_weapon","foe_dragon_armor","foe_dragon_charm"],element:"火",tactic:"berserker",tier:7},
+ {name:"血喰いの処刑者",desc:"傷ついた者の血を嗅ぎつける処刑者が現れた！",hp:36000,atk:160,coins:180,knowledge:55,exp:180,drops:["dark_core","foe_executioner_weapon","foe_executioner_armor","foe_executioner_charm"],element:"闇",tactic:"assassin",tier:3},
+ {name:"深淵の呪術師",desc:"深淵の呪術師が黒い霧をまとい、呪詛を唱え始めた！",hp:52000,atk:220,coins:320,knowledge:90,exp:320,drops:["obsidian_armor","foe_hexer_weapon","foe_hexer_armor","foe_hexer_charm"],element:"毒",tactic:"hexer",tier:4},
+ {name:"古代機巧兵器",desc:"封印されていた古代兵器が再起動した！",hp:76000,atk:310,coins:520,knowledge:140,exp:520,drops:["golem_blade","foe_machine_weapon","foe_machine_armor","foe_machine_charm"],element:"雷",tactic:"guardian",tier:5},
+ {name:"魂喰らいの女王",desc:"魂を喰らう女王が、味方の生命力を狙っている！",hp:108000,atk:430,coins:850,knowledge:220,exp:850,drops:["dark_core","foe_queen_weapon","foe_queen_armor","foe_queen_charm"],element:"闇",tactic:"drainer",tier:6},
+ {name:"災厄の双頭竜",desc:"二つの頭を持つ災厄の竜が炎と毒を吐く！",hp:150000,atk:570,coins:1300,knowledge:340,exp:1300,drops:["obsidian_armor","dark_core","foe_dragon_weapon","foe_dragon_armor","foe_dragon_charm"],element:"火",tactic:"berserker",tier:7},
  {name:"虚空の大公",desc:"空間を裂き、虚空の大 देवが降臨した！",hp:155000,atk:2350,coins:1900,knowledge:500,exp:1900,drops:["dark_core","foe_duke_weapon","foe_duke_armor","foe_duke_charm"],element:"時",tactic:"commander",tier:8},
- {name:"星喰いの巨神",desc:"星々を喰らう巨神が大地を揺るがす！",hp:260000,atk:1600,coins:2800,knowledge:760,exp:2800,drops:["dark_core","obsidian_armor","foe_titan_weapon","foe_titan_armor","foe_titan_charm"],element:"光",tactic:"commander",tier:9},
- {name:"終焉の原初竜",desc:"世界の終わりを告げる原初竜が姿を現した！",hp:430000,atk:1900,coins:4200,knowledge:1100,exp:4200,drops:["dark_core","golem_blade","foe_dragonlord_weapon","foe_dragonlord_armor","foe_dragonlord_charm"],element:"竜",tactic:"berserker",tier:10},
- {name:"超越者・ネメシス",desc:"あらゆる戦術を見透かす超越者が立ちはだかった！",hp:720000,atk:2300,coins:6500,knowledge:1700,exp:6500,drops:["dark_core","obsidian_armor","golem_blade","foe_nemesis_weapon","foe_nemesis_armor","foe_nemesis_charm"],element:"無",tactic:"commander",tier:11,boss:true}
+ {name:"星喰いの巨神",desc:"星々を喰らう巨神が大地を揺るがす！",hp:310000,atk:920,coins:2800,knowledge:760,exp:2800,drops:["dark_core","obsidian_armor","foe_titan_weapon","foe_titan_armor","foe_titan_charm"],element:"光",tactic:"commander",tier:9},
+ {name:"終焉の原初竜",desc:"世界の終わりを告げる原初竜が姿を現した！",hp:430000,atk:1120,coins:4200,knowledge:1100,exp:4200,drops:["dark_core","golem_blade","foe_dragonlord_weapon","foe_dragonlord_armor","foe_dragonlord_charm"],element:"竜",tactic:"berserker",tier:10},
+ {name:"超越者・ネメシス",desc:"あらゆる戦術を見透かす超越者が立ちはだかった！",hp:720000,atk:1450,coins:6500,knowledge:1700,exp:6500,drops:["dark_core","obsidian_armor","golem_blade","foe_nemesis_weapon","foe_nemesis_armor","foe_nemesis_charm"],element:"無",tactic:"commander",tier:11,boss:true}
 ];
 
 // 追加探索魔物：地域・属性・戦術を拡張
@@ -1266,8 +1300,8 @@ const equipmentCatalog=[
 {id:"power_conqueror_emblem",name:"覇王の紋章",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"mythic",bonus:{hp:35000,atk:14000,def:7000,magic:7000},desc:"HP +35,000 / 攻撃 +14,000 / 防御 +7,000 / 魔力 +7,000"},
 {id:"power_balance_scale",name:"混沌と秩序の天秤",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"mythic",bonus:{hp:70000,atk:9000,def:9000,magic:9000},desc:"HP +70,000 / 攻撃 +9,000 / 防御 +9,000 / 魔力 +9,000"},
 {id:"power_time_watch",name:"時を止める懐中時計",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"mythic",bonus:{hp:30000,atk:11000,def:5000,magic:11000},desc:"HP +30,000 / 攻撃 +11,000 / 防御 +5,000 / 魔力 +11,000"},
-{id:"power_star_blessing",name:"星々の祝福",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"mythic",bonus:{hp:100000,atk:6000,def:6000,magic:6000},desc:"HP +100,000 / 攻撃 +6,000 / 防御 +6,000 / 魔力 +6,000"},
-{id:"power_all_orb",name:"世界の全てを司る宝珠",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"mythic",bonus:{hp:150000,atk:18000,def:15000,magic:18000},desc:"HP +150,000 / 攻撃 +18,000 / 防御 +15,000 / 魔力 +18,000"},
+{id:"power_star_blessing",name:"星々の祝福",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"mythic",bonus:{hp:22000,atk:1800,def:1800,magic:1800},desc:"HP +22,000 / 攻撃 +1,800 / 防御 +1,800 / 魔力 +1,800"},
+{id:"power_all_orb",name:"世界の全てを司る宝珠",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"mythic",bonus:{hp:30000,atk:3200,def:2800,magic:3200},desc:"HP +30,000 / 攻撃 +3,200 / 防御 +2,800 / 魔力 +3,200"},
 {id:"power_hero_medal",name:"英雄王の勲章",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"epic",bonus:{hp:7500,atk:1600,def:1200,magic:1600},desc:"HP +7,500 / 攻撃 +1,600 / 防御 +1,200 / 魔力 +1,600"},
 {id:"power_sage_crystal",name:"賢者の叡智結晶",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"epic",bonus:{hp:5500,atk:800,def:900,magic:2600},desc:"HP +5,500 / 攻撃 +800 / 防御 +900 / 魔力 +2,600"},
 {id:"power_saint_necklace",name:"聖女の祈りの首飾り",slot:"charm",slotName:"装飾",price:0,gachaOnly:true,rarity:"epic",bonus:{hp:9000,def:1500,magic:1700},desc:"HP +9,000 / 防御 +1,500 / 魔力 +1,700"},
@@ -1448,6 +1482,7 @@ const consumableCatalog=[
 function ensureConsumables(){s.consumables=s.consumables&&typeof s.consumables==="object"?s.consumables:{};for(const x of consumableCatalog)s.consumables[x.id]=Math.max(0,Number(s.consumables[x.id])||0);}
 function syncGachaCoins(){const a=$("gachaCoins"),b=$("coinCount");if(a)a.textContent=s.coins;if(b)b.textContent=s.coins;}
 function gachaPull(count=1){
+ count=Math.max(1,Math.min(10,Math.floor(Number(count)||1)));
  const price=5000*count;
  if(s.coins<price){$("gachaResult").className="gacha-result bad";$("gachaResult").textContent=`コインが足りません。${count}回には${price.toLocaleString("ja-JP")}コイン必要です。`;return;}
  s.coins-=price;ensureEquipment();ensureConsumables();ensureGrowth();
@@ -1456,23 +1491,37 @@ function gachaPull(count=1){
   mythic:equipmentCatalog.filter(x=>x.rarity==="mythic"||["cheat_infinity_blade","cheat_creator_robe","cheat_god_orb","starfall_sword","astral_crown"].includes(x.id)),
   epic:equipmentCatalog.filter(x=>x.rarity==="epic"||["dragon_slayer_blade","astral_grimoire","eternal_guard_armor","phoenix_mantle","creation_orb","godspeed_emblem"].includes(x.id)),
   rare:equipmentCatalog.filter(x=>x.rarity==="rare"||["starfall_sword","astral_crown","golem_blade","obsidian_armor","dark_core","wind_dagger","bat_wing_charm"].includes(x.id)),
-  common:equipmentCatalog.filter(x=>x.rarity==="common"||(!x.drop&&!x.id.startsWith("cursed_"))),
-  cursed:equipmentCatalog.filter(x=>x.id.startsWith("cursed_"))
+  common:equipmentCatalog.filter(x=>x.rarity==="common"||(!x.drop&&!x.id.startsWith("cursed_")))
  };
+ const pick=pool=>pool.length?pool[Math.floor(Math.random()*pool.length)]:equipmentCatalog.find(x=>!x.id.startsWith("cursed_"));
  for(let i=0;i<count;i++){
-  const r=Math.random();let msg="";
-  if(r<.001){const pool=pools.mythic;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`🌌【神話級装備】${item.name}${s.equipmentOwned.filter(x=>x===item.id).length>1?"（図鑑登録済み）":""}`;}
-  else if(r<.009){const pool=pools.epic;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`💠【エピック装備】${item.name}`;}
-  else if(r<.16){const pool=pools.rare;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`🌟【レア装備】${item.name}`;}
-  else if(r<.42){const pool=pools.common;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`⚔️【装備】${item.name}`;}
-  else if(r<.62){const pool=pools.cursed;const item=pool[Math.floor(Math.random()*pool.length)];if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`☠️【呪いの装備】${item.name}`;}
-  else if(r<.94){const choices=["hp_potion","mp_potion","cleanse_potion"];const id=choices[Math.floor(Math.random()*choices.length)];s.consumables[id]=(s.consumables[id]||0)+2;msg=`🧪【回復アイテム】${({hp_potion:"ヒールポーション",mp_potion:"マナポーション",cleanse_potion:"万能解毒薬"})[id]}×2`;}
-  else{s.forgeMaterials=s.forgeMaterials&&typeof s.forgeMaterials==="object"?s.forgeMaterials:{};s.forgeMaterials["装備強化粉塵"]=(Number(s.forgeMaterials["装備強化粉塵"])||0)+2;msg="⚒️【工房素材】装備強化粉塵×2";}
-  {const jk=equipmentCatalog.filter(x=>x.joke&&msg.includes(x.name)).sort((a,b)=>b.name.length-a.name.length)[0];if(jk)msg+=` 😂「${jk.flavor}」`;}
+  s.equipmentGachaPity=Math.max(0,Math.floor(Number(s.equipmentGachaPity)||0));
+  const r=Math.random();let msg="",item=null;
+  if(r<.01||s.equipmentGachaPity>=99){
+   item=pick(pools.mythic);s.equipmentGachaPity=0;
+   if(item){if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`🌌【神話級装備】${item.name}`;}
+  }else if(r<.06){
+   item=pick(pools.epic);s.equipmentGachaPity++;
+   if(item){if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`💠【エピック装備】${item.name}`;}
+  }else if(r<.26){
+   item=pick(pools.rare);s.equipmentGachaPity++;
+   if(item){if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`🌟【レア装備】${item.name}`;}
+  }else if(r<.60){
+   item=pick(pools.common);s.equipmentGachaPity++;
+   if(item){if(!s.equipmentOwned.includes(item.id))s.equipmentOwned.push(item.id);recordEquipment(item.id);msg=`⚔️【装備】${item.name}`;}
+  }else if(r<.90){
+   const choices=["hp_potion","mp_potion","cleanse_potion"];const id=choices[Math.floor(Math.random()*choices.length)];
+   s.consumables[id]=(s.consumables[id]||0)+2;s.equipmentGachaPity++;
+   msg=`🧪【回復アイテム】${({hp_potion:"ヒールポーション",mp_potion:"マナポーション",cleanse_potion:"万能解毒薬"})[id]}×2`;
+  }else{
+   s.forgeMaterials=s.forgeMaterials&&typeof s.forgeMaterials==="object"?s.forgeMaterials:{};
+   s.forgeMaterials["装備強化粉塵"]=(Number(s.forgeMaterials["装備強化粉塵"])||0)+2;s.equipmentGachaPity++;
+   msg="⚒️【工房素材】装備強化粉塵×2";
+  }
   results.push(`${i+1}. ${msg}`);s.logs.push("星屑の大魔法ガチャ："+msg);
  }
  $("gachaResult").className="gacha-result"+(results.some(x=>x.includes("神話級")||x.includes("最高レア"))?" legendary":"");
- $("gachaResult").textContent=`✨ ${count}回召喚完了！（消費：${(5000*count).toLocaleString("ja-JP")}コイン）\n`+results.join("\n");
+ $("gachaResult").textContent=`✨ ${count}回召喚完了！（消費：${price.toLocaleString("ja-JP")}コイン）\n`+results.join("\n")+`\n神話級確定まであと${Math.max(0,100-(Number(s.equipmentGachaPity)||0))}回`;
  render();renderShop();save();syncGachaCoins();
 }
 
@@ -1528,7 +1577,32 @@ function typeMultiplier(a,d){if((advantage[a]||[]).includes(d)||(specialAdvantag
 function combatLog(t){s.battle.log=t;$("battleStatus").textContent=t;}
 const LATEST_SKILLS={'chronos':[['蒼蝶・時針穿ち','18','chronoNeedle','new'],['時蝶の守護','24','chronoGuard','new'],['必殺・永遠に咲く蒼き時の花','42','chronoFinal','new']],'aion':[['幻札・ミラージュディール','18','aionCard','new'],['空間奇術・猫影転移','24','aionShift','new'],['必殺・魔眼開帳「終幕のパンドラ」','42','aionFinal','new']],'kyle':[['風狐・疾駆の爪','18','kyleGale','new'],['狐の眷属召喚','24','kyleSummon','new'],['必殺・天狐顕現「千風・白面大行進」','42','kyleFinal','new']],'verze':[['紅爪・焔蝕','18','verzeClaw','verze'],['魔王の外套','24','verzeMantle','verze'],['必殺・終焉紅蓮「ノクス・インフェルノ」','42','verzeFinal','verze']],'noctia':[['影炎弾','18','noctiaFlare','new'],['星蝕の帳','24','noctiaVeil','new'],['必殺・終夜星葬「ノクターン・エクリプス」','42','noctiaFinal','new']],'nereo':[['水泡弾','18','nereoBubble','new'],['深海の守護','24','nereoTide','new'],['必殺・蒼海竜王の奔流','42','nereoFinal','new']],'leon':[['聖光剣','18','leonSlash','new'],['王者の加護','24','leonGuard','new'],['必殺・黎明王の審判','42','leonFinal','new']],'lilyflower':[['蔦縛り','18','lilyflowerVine','new'],['花冠の癒やし','22','lilyflowerBloom','new'],['必殺・森羅万象／百花繚乱','42','lilyflowerFinal','new']],'lucrezia':[['操糸・縫い止め','14','lucreziaThread','new'],['傀儡支配','22','lucreziaPuppet','new'],['終幕・赤糸の檻','30','lucreziaFinale','new']],'hel':[['重力弾','0','shot','hel'],['グラビティ・ケージ','0','cage','hel'],['堕天の領域','0','domain','hel'],['終焉の黒星','0','star','hel']],'lily':[['万能調合薬','18','1','enhanced'],['禁忌の調合','24','2','enhanced'],['必殺・賢者の大錬成「アルケミア」','42','3','enhanced']],'crow':[['影鎖封じ','18','1','enhanced'],['恐怖の帳','24','2','enhanced'],['必殺・終幕封印「ナイト・ロック」','42','3','enhanced']],'momo':[['魅惑の赤蝶','16','yuzuCharm','new'],['恋鎖・永遠の檻','24','yuzuBind','new'],['必殺・ユズリハの戯曲','40','yuzuFinal','new']],'akatsuki':[['竜奏鼓舞','18','1','enhanced'],['紅蓮の咆哮','24','2','enhanced'],['必殺・焔竜協奏「フレア・シンフォニー」','42','3','enhanced']],'midori':[['翠風結界','18','1','enhanced'],['身代わりの陣','24','2','enhanced'],['必殺・万象守護「エメラルド・ウォール」','42','3','enhanced']],'luka':[['魔獣召喚','18','1','enhanced'],['大地の守護','24','2','enhanced'],['必殺・冥獣王顕現「ヴァルド・レガリア」','42','3','enhanced']],'toki':[['時針穿ち','18','1','enhanced'],['時空加速','24','2','enhanced'],['必殺・因果改変「クロノ・リセット」','42','3','enhanced']],'shion':[['影縫い暗殺','18','albedoStrike','new'],['無音歩法','22','albedoStep','new'],['必殺・黒森の処刑','40','albedoFinal','new']],'ruby':[['夢魔の口づけ','18','1','enhanced'],['魂魄吸収','24','2','enhanced'],['必殺・永夢支配「ナイトメア」','42','3','enhanced']],'souma':[['嵐雷の構え','18','1','enhanced'],['策謀の一手','24','2','enhanced'],['必殺・天穿迅雷「ストームレイド」','42','3','enhanced']],'yoru':[['光闇反転','18','1','enhanced'],['秩序の檻','24','2','enhanced'],['必殺・背理の審判「パラドクス」','42','3','enhanced']],'hisui':[['深毒の霧','18','1','enhanced'],['幻惑魔眼','24','2','enhanced'],['必殺・終毒幻葬「ミラージュ・ヴェノム」','42','3','enhanced']],'sora':[['双極の勅令','18','1','enhanced'],['氷雷審判','24','2','enhanced'],['必殺・天律裁定「アストラル・ジャッジ」','42','3','enhanced']],'shizuku':[['深海波濤','20','lamWave','new'],['深淵触手・拘束','24','lamBind','new'],['必殺・深海王の終焉','44','lamFinal','new']],'homura':[['爆炎乱舞','18','1','enhanced'],['灼熱共鳴','24','2','enhanced'],['必殺・紅蓮終宴「インフェルノ」','42','3','enhanced']],'raito':[['迅雷連閃','18','1','enhanced'],['雷光残像','24','2','enhanced'],['必殺・神速雷帝「ライトニング・ゼロ」','42','3','enhanced']],'coco':[['大地の剛体','18','1','enhanced'],['岩盤粉砕','24','2','enhanced'],['必殺・天墜砕星「グランドブレイク」','42','3','enhanced']],'sakuya':[['花霞の癒風','18','1','enhanced'],['桜影分身','24','2','enhanced'],['必殺・千花天舞「桜嵐」','42','3','enhanced']],'nile':[['砂塵呪詛','18','kamilHex','new'],['双頭コブラの毒牙','26','kamilVenom','new'],['必殺・蛇神降臨','42','kamilKing','new']],'lulu':[['蝶灯の癒やし','18','luluHeal','new'],['夢幻蝶の書架','24','luluDream','new'],['必殺・千夜蝶の夢','42','luluFinal','new']],'yato':[['鴉爪・夜裂き','18','ravenClaw','new'],['黒羽の幻影','22','ravenVeil','new'],['必殺・百羽葬送','42','ravenFinal','new']],'ren':[['黒薔薇の誓約','18','1','enhanced'],['生命収奪の祈祷','24','2','enhanced'],['必殺・終焉花葬「ロザリオ・ノワール」','42','3','enhanced']],'ibuki':[['氷刃連舞','18','1','enhanced'],['白銀の結界','24','2','enhanced'],['必殺・絶対零度「フロスト・エターナル」','42','3','enhanced']],'miyu':[['氷晶の輪舞','18','1','enhanced'],['白銀の守護','22','2','enhanced'],['必殺・永久零度','42','3','enhanced']],'kuon':[['紫電・断罪斬','18','kiriaSlash','new'],['剣聖解放','24','kiriaOverdrive','new'],['必殺・雷獄一閃','42','kiriaFinal','new']],'melkior':[['深淵の魔弾','18','melkiorBolt','new'],['呪印・黒鎖結界','24','melkiorChain','new'],['必殺・魔眼解放「深淵ノ帳」','42','melkiorFinal','new']],'sera':[['聖光の祈祷','18','seraPrayer','new'],['異端審問・浄化光','24','seraPurge','new'],['必殺・神威降臨「聖域の浄火」','42','seraFinal','new']],'kino':[['幻惑胞子','16','kinoSpore','new'],['巨大キノコ召喚','24','kinoGiant','new'],['必殺・菌界大繁殖','42','kinoFinal','new']],'sierra':[['氷華一閃','18','sierraSlash','new'],['蒼月の構え','24','sierraGuard','new'],['必殺・白夜天晶一閃','42','sierraFinal','new']],'mint':[['リーフヒール','16','mintHeal','new'],['風の加護','24','mintBless','new'],['必殺・森の祝福','40','mintFinal','new']]};
 function latestSkillButtons(u,i){const skills=LATEST_SKILLS[u.id]||[];const helCosts={shot:250,cage:450,domain:550,star:1100};return skills.map(([label,baseCost,kind,mode])=>{const cost=mode==="hel"?(helCosts[kind]||0):(Number(baseCost)>0?Math.ceil(Number(baseCost)*25):0);return `<button type="button" data-latest-skill="${i}|${kind}|${mode}" ${u.hp<=0||(cost>0&&u.mp<cost)?'disabled':''}>${label}${cost>0?`（MP${cost}）`:''}</button>`;}).join('');}
-function battleBars(){const b=s.battle;if(!b||!b.active){$("battleBars").hidden=true;$("battleTeam").innerHTML="";return;}$("battleBars").hidden=false;const pct=(v,m)=>Math.max(0,Math.min(100,v/m*100));$("battleBars").innerHTML=(b.foes||[b.foe]).map((f,i)=>`<div class="battle-unit"><b><span>${f.image?`<img class="battle-enemy-portrait" alt="${f.name}" src="${f.image}">`:"👾 "}${f.name}（${f.element}）${f.boss?"【BOSS】":""}${f.allAttackImmune?"【全体攻撃無効】":""}${f.immuneElements?.length?`【${f.immuneElements.join("・")}無効】`:""}</span><span>${f.hpNow}/${f.hp} HP</span></b><div class="battle-track"><div class="battle-fill enemy" style="width:${pct(f.hpNow,f.hp)}%"></div></div></div>`).join("")+(b.vardBeast&&b.vardBeast.hp>0?`<div class="battle-unit"><b><span>🐺 禁忌の魔獣（ヴァルドの盾）</span><span>${b.vardBeast.hp}/${b.vardBeast.maxHp} HP</span></b><div class="battle-track"><div class="battle-fill" style="width:${pct(b.vardBeast.hp,b.vardBeast.maxHp)}%"></div></div></div>`:"")+`<small>討伐報酬：${b.foe.coins}コイン / 経験値 ${b.foe.exp}</small>`;$("battleTeam").innerHTML=b.party.map((u,i)=>`<div class="team-unit ${u.hp<=0?'down':''}"><b><span>${u.name} Lv.${getStats(u.id).level}</span><span>${Math.max(0,u.hp)}/${u.maxHp}</span></b><div class="affinity-line">${affinityMarkup(u.id)}</div><small>${getStats(u.id).elements.join("・")}属性　MP ${u.mp}/${u.maxMp}</small><small class="ailment-label">${u.status&&Object.entries(u.status).filter(([k,v])=>v>0).map(([k,v])=>({poison:"毒",burn:"火傷",stun:"麻痺",confusion:"混乱",curse:"呪い",weaken:"弱体化"}[k]||k)+` ${v}T`).join("・")||"状態異常なし"}</small><div class="battle-track"><div class="battle-fill" style="width:${pct(u.hp,u.maxHp)}%"></div></div><button type="button" data-unit="${i}" ${u.hp<=0?'disabled':''}>攻撃する</button>${latestSkillButtons(u,i)}</div>`).join("");}
+function battleBars(){
+ const b=s.battle;
+ if(!b||!b.active){$("battleBars").hidden=true;$("battleTeam").innerHTML="";return;}
+ $("battleBars").hidden=false;
+ const pct=(v,m)=>Math.max(0,Math.min(100,(Number(v)||0)/Math.max(1,Number(m)||1)*100));
+ const hpTone=(v,m)=>{const p=pct(v,m);return p<=25?'critical':p<=50?'low':'healthy';};
+ const statusNames={poison:['☠️','毒'],burn:['🔥','火傷'],stun:['⚡','麻痺'],confusion:['🌀','混乱'],curse:['🌑','呪い'],weaken:['⬇️','弱体化'],reverse:['🔄','反転'],bleed:['🩸','出血'],sleep:['💤','睡眠'],bind:['⛓️','拘束'],charm:['💗','魅了'],freeze:['❄️','凍結'],silence:['🔇','沈黙']};
+ const statusMarkup=(status)=>{
+  const active=Object.entries(status||{}).filter(([k,v])=>Number(v)>0);
+  if(!active.length)return '<span class="battle-no-status">状態異常なし</span>';
+  return active.map(([k,v])=>{const [ico,label]=statusNames[k]||['✦',k];return `<span class="battle-status-chip" title="${label}：残り${Number(v)}ターン"><span aria-hidden="true">${ico}</span>${label}<small>${Number(v)}T</small></span>`;}).join('');
+ };
+ $("battleBars").innerHTML=(b.foes||[b.foe]).map((f,i)=>{const p=pct(f.hpNow,f.hp);return `<div class="battle-unit battle-enemy-unit"><div class="battle-unit-heading"><b><span>${f.image?`<img class="battle-enemy-portrait" alt="${f.name}" src="${f.image}">`:'👾 '}${f.name}（${f.element}）${f.boss?'【BOSS】':''}${f.allAttackImmune?'【全体攻撃無効】':''}${f.immuneElements?.length?`【${f.immuneElements.join('・')}無効】`:''}</span><span class="battle-value">${Math.max(0,f.hpNow).toLocaleString()} <small>/ ${Number(f.hp).toLocaleString()} HP</small></span></b></div><div class="battle-track battle-hp-track" role="progressbar" aria-label="${f.name}のHP" aria-valuemin="0" aria-valuemax="${f.hp}" aria-valuenow="${Math.max(0,f.hpNow)}"><div class="battle-fill enemy" style="width:${p}%"></div></div></div>`;}).join('')+(b.vardBeast&&b.vardBeast.hp>0?`<div class="battle-unit"><b><span>🐺 禁忌の魔獣（ヴァルドの盾）</span><span>${b.vardBeast.hp.toLocaleString()}/${b.vardBeast.maxHp.toLocaleString()} HP</span></b><div class="battle-track"><div class="battle-fill" style="width:${pct(b.vardBeast.hp,b.vardBeast.maxHp)}%"></div></div></div>`:'')+`<small class="battle-reward">討伐報酬：${b.foe.coins}コイン / 経験値 ${b.foe.exp}</small>`;
+ $("battleTeam").innerHTML=b.party.map((u,i)=>{
+  const hpPct=pct(u.hp,u.maxHp),mpPct=pct(u.mp,u.maxMp);
+  const dead=u.hp<=0;
+  return `<div class="team-unit ${dead?'down':''}">
+   <div class="battle-member-heading"><b>${u.name} <span class="battle-level">Lv.${getStats(u.id).level}</span></b><span class="battle-alive-state ${dead?'is-down':'is-alive'}">${dead?'戦闘不能':'戦闘可能'}</span></div>
+   <div class="affinity-line">${affinityMarkup(u.id)}</div>
+   <div class="battle-resource"><div class="battle-resource-label"><b>❤️ HP</b><strong>${Math.max(0,u.hp).toLocaleString()} <small>/ ${Number(u.maxHp).toLocaleString()}</small></strong><span>${Math.round(hpPct)}%</span></div><div class="battle-track battle-hp-track ${hpTone(u.hp,u.maxHp)}" role="progressbar" aria-label="${u.name}のHP" aria-valuemin="0" aria-valuemax="${u.maxHp}" aria-valuenow="${Math.max(0,u.hp)}"><div class="battle-fill battle-hp-fill ${hpTone(u.hp,u.maxHp)}" style="width:${hpPct}%"></div></div></div>
+   <div class="battle-resource"><div class="battle-resource-label"><b>💧 MP</b><strong>${Math.max(0,u.mp).toLocaleString()} <small>/ ${Number(u.maxMp).toLocaleString()}</small></strong><span>${Math.round(mpPct)}%</span></div><div class="battle-track battle-mp-track" role="progressbar" aria-label="${u.name}のMP" aria-valuemin="0" aria-valuemax="${u.maxMp}" aria-valuenow="${Math.max(0,u.mp)}"><div class="battle-fill battle-mp-fill" style="width:${mpPct}%"></div></div></div>
+   <div class="battle-status-area"><span class="battle-status-title">状態</span><div class="battle-status-list">${statusMarkup(u.status)}</div></div>
+   <button type="button" data-unit="${i}" ${dead?'disabled':''}>攻撃する</button>${latestSkillButtons(u,i)}
+  </div>`;
+ }).join('');
+}
 function battleButtons(){const b=s.battle,c=$("battleControls");if(!b||!b.active){c.innerHTML='<button type="button" id="battleStart">🧭 探索して敵を探す</button>';return;}ensureConsumables();c.innerHTML='<button type="button" data-fight="potion" '+(b.potions<1?'disabled':'')+'>🧪 全員を回復（旧式薬 '+b.potions+'個）</button><label class="shop-note">アイテム対象 <select id="potionTarget" class="shop-target">'+b.party.map((u,i)=>`<option value="${i}">${u.name}</option>`).join('')+'</select></label>'+consumableCatalog.map(x=>`<button type="button" data-use-potion="${x.id}" ${!s.consumables?.[x.id]?'disabled':''}>${x.name}（${s.consumables?.[x.id]||0}）</button>`).join('')+'<button data-fight="escape">🏃 撤退する</button>';}
 function renderCombat(){battleBars();battleButtons();if(window.renderUniqueUltimates)window.renderUniqueUltimates();renderParty();renderShop();renderGrowth();}
 function startBattle(){if(s.battle?.active)return;s.battleWins=Math.max(0,Number(s.battleWins)||0);const wins=s.battleWins,playerLv=s.playerLevel||1;
@@ -1574,7 +1648,7 @@ function useSpecial(i,kind){const b=s.battle,u=b?.party?.[i];if(!b?.active||!u||
 function fight(action){const b=s.battle;if(!b?.active)return;if(action==="escape"){b.active=false;combatLog("戦闘から撤退した。パーティーを整えて再挑戦しよう。");}else if(action==="potion"){if(b.potions<1)return;b.potions--;b.party.forEach(u=>{if(!(u.status?.curse>0)){u.hp=Math.min(u.maxHp,u.hp+35);u.mp=Math.min(u.maxMp,u.mp+8);}});combatLog("回復薬を使った！ パーティー全員のHPが35、MPが8回復。");}renderCombat();render();save();}
 function coinBalance(){const value=Number(s.coins);return Number.isFinite(value)?Math.max(0,Math.floor(value)):0;}
 function renderHelBanner(){const ids=LIMITED_IDS,remaining=ids.filter(id=>!s.unlockedCharacters.includes(id)),st=$("helBannerStatus"),btn=$("helPull"),coins=coinBalance();if(st)st.textContent=`所持コイン：${coins.toLocaleString("ja-JP")}枚｜限定キャラ加入：${ids.length-remaining.length}/${ids.length}人｜未加入 ${remaining.length}人｜共通天井まであと${Math.max(0,100-s.helPity)}回`;if(btn)btn.disabled=remaining.length===0||coins<50000;}
-function helPull(){s.coins=coinBalance();const remaining=LIMITED_IDS.filter(id=>!s.unlockedCharacters.includes(id));if(!remaining.length){$("helResult").textContent=`限定キャラクター全員（${LIMITED_IDS.length}人）は加入済みです！`;renderHelBanner();return;}if(coinBalance()<50000){$("helResult").className="gacha-result bad";$("helResult").textContent=`コインが足りない！ 現在${coinBalance().toLocaleString("ja-JP")}枚です。1回につき50,000コイン必要です。`;renderHelBanner();return;}s.coins=coinBalance()-50000;s.helPity++;const hit=Math.random()<remaining.length*.01||s.helPity>=100;let msg;if(hit){const id=remaining[Math.floor(Math.random()*remaining.length)];s.unlockedCharacters.push(id);s.helPity=0;const name=getChar(id).name;msg=`🌑✨【最高レア確定！】「${name}」が降臨！ 限定キャラクターが仲間になった！`;$("helResult").className="gacha-result legendary";}else{msg=`召喚失敗……星蝕の魔法陣が揺らめいた。共通天井まであと${100-s.helPity}回。`;$("helResult").className="gacha-result";}$("helResult").textContent=msg;s.logs.push(s.day+"日目：星蝕限定召喚："+msg);render();renderShop();setupPartyRefresh();renderHelBanner();refreshLimitedCharacterVisibility();save();syncGachaCoins();}function setupPartyRefresh(){
+function helPull(){s.coins=coinBalance();const remaining=LIMITED_IDS.filter(id=>!s.unlockedCharacters.includes(id));if(!remaining.length){$("helResult").textContent=`限定キャラクター全員（${LIMITED_IDS.length}人）は加入済みです！`;renderHelBanner();return;}if(coinBalance()<50000){$("helResult").className="gacha-result bad";$("helResult").textContent=`コインが足りない！ 現在${coinBalance().toLocaleString("ja-JP")}枚です。1回につき50,000コイン必要です。`;renderHelBanner();return;}s.coins=coinBalance()-50000;s.helPity++;const hit=Math.random()<Math.min(.12,.02+remaining.length*.005)||s.helPity>=100;let msg;if(hit){const id=remaining[Math.floor(Math.random()*remaining.length)];s.unlockedCharacters.push(id);s.helPity=0;const name=getChar(id).name;msg=`🌑✨【最高レア確定！】「${name}」が降臨！ 限定キャラクターが仲間になった！`;$("helResult").className="gacha-result legendary";}else{msg=`召喚失敗……星蝕の魔法陣が揺らめいた。共通天井まであと${100-s.helPity}回。`;$("helResult").className="gacha-result";}$("helResult").textContent=msg;s.logs.push(s.day+"日目：星蝕限定召喚："+msg);render();renderShop();setupPartyRefresh();renderHelBanner();refreshLimitedCharacterVisibility();save();syncGachaCoins();}function setupPartyRefresh(){
  const available=availablePartyRoster();
  const validIds=available.map(c=>c.id);
  if(!Array.isArray(s.party))s.party=[];
@@ -3514,6 +3588,12 @@ document.addEventListener('click', function(event) {
 </script>
 
 <script id="pc-ux-refinement-script">
+/* Character search attribute / recruitment filters */
+(()=>{
+  const style=document.createElement('style');
+  style.textContent='.pc-filter-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.pc-filter-row label{display:flex;align-items:center;gap:6px;font-size:13px}.pc-filter-row select{min-width:120px;padding:7px 9px;border:1px solid #77658f;border-radius:8px;background:#211d32;color:inherit}';
+  document.head.appendChild(style);
+})();
 /* PC interaction helpers: character quick-filter, keyboard jump, back-to-top */
 (()=>{
   if (window.__pcUxRefinement) return;
@@ -3525,23 +3605,55 @@ document.addEventListener('click', function(event) {
   if (companions.length) {
     const bar = document.createElement('div');
     bar.className = 'pc-character-tools';
-    bar.innerHTML = '<label for="pcCharacterSearch">🔎 キャラクター検索</label><input id="pcCharacterSearch" type="search" placeholder="名前・属性・紹介文で検索…" autocomplete="off"><output aria-live="polite"></output><button type="button" class="pc-clear">クリア</button><span class="pc-shortcut-hint">Alt + / で検索｜移動：Alt + 1〜9 / 0 / -</span>';
+    bar.innerHTML = '<label for="pcCharacterSearch">🔎 キャラクター検索</label><input id="pcCharacterSearch" type="search" placeholder="名前・属性・紹介文で検索…" autocomplete="off"><div class="pc-filter-row"><label>属性 <select id="pcAttributeFilter"><option value="">すべて</option></select></label><label>加入状態 <select id="pcJoinFilter"><option value="">すべて</option><option value="joined">加入済み</option><option value="not-joined">未加入</option></select></label></div><output aria-live="polite"></output><button type="button" class="pc-clear">クリア</button><span class="pc-shortcut-hint">Alt + / で検索｜移動：Alt + 1〜9 / 0 / -</span>';
     companions[0].parentNode.insertBefore(bar, companions[0]);
-    const input = bar.querySelector('input');
+    const input = bar.querySelector('#pcCharacterSearch');
     const output = bar.querySelector('output');
     const clear = bar.querySelector('button');
+    const attributeFilter = bar.querySelector('#pcAttributeFilter');
+    const joinFilter = bar.querySelector('#pcJoinFilter');
+    const getCardId = card => {
+      const heading = card.querySelector('h3');
+      const name = heading ? heading.textContent.split('✦')[0].trim() : '';
+      const entry = Array.isArray(roster) ? roster.find(c => c.name === name) : null;
+      return entry ? entry.id : (Array.from(card.classList).find(x => x !== 'companion') || '');
+    };
+    const cardInfo = companions.map(card => {
+      const id = getCardId(card);
+      const attrs = typeof characterElements === 'object' && characterElements[id]
+        ? characterElements[id] : [];
+      return {card, id, attrs, searchText: card.textContent.toLocaleLowerCase()};
+    });
+    const allAttributes = [...new Set(cardInfo.flatMap(x => x.attrs))].sort((a,b) => a.localeCompare(b,'ja'));
+    allAttributes.forEach(attr => {
+      const option = document.createElement('option');
+      option.value = attr; option.textContent = attr;
+      attributeFilter.appendChild(option);
+    });
     const filter = () => {
       const q = input.value.trim().toLocaleLowerCase();
+      const selectedAttribute = attributeFilter.value;
+      const selectedJoin = joinFilter.value;
+      const unlocked = Array.isArray(s.unlockedCharacters) ? s.unlockedCharacters : [];
       let shown = 0;
-      companions.forEach(card => {
-        const match = !q || card.textContent.toLocaleLowerCase().includes(q);
+      cardInfo.forEach(({card,id,attrs,searchText}) => {
+        const textMatch = !q || searchText.includes(q);
+        const attributeMatch = !selectedAttribute || attrs.includes(selectedAttribute);
+        const joined = !!id && unlocked.includes(id);
+        const joinMatch = !selectedJoin || (selectedJoin === 'joined' ? joined : !joined);
+        const match = textMatch && attributeMatch && joinMatch;
         card.hidden = !match;
         if (match) shown++;
       });
       output.textContent = `${shown} / ${companions.length} 人を表示中`;
     };
     input.addEventListener('input', filter);
-    clear.addEventListener('click', () => { input.value=''; filter(); input.focus(); });
+    attributeFilter.addEventListener('change', filter);
+    joinFilter.addEventListener('change', filter);
+    clear.addEventListener('click', () => {
+      input.value=''; attributeFilter.value=''; joinFilter.value='';
+      filter(); input.focus();
+    });
     filter();
   }
 
@@ -3943,14 +4055,34 @@ ensureSea();renderSea();
   {id:'time10h',name:'星図書館の住人',desc:'累計10時間プレイした',ok:()=>Number(s.totalPlaySeconds)>=36000}
  ];
  s.totalPlaySeconds=Math.max(0,Number(s.totalPlaySeconds)||0);s.unlockedTitles=Array.isArray(s.unlockedTitles)?s.unlockedTitles:[];s.activeTitle=s.activeTitle||'';
- let last=Date.now(),lastSaved=last;
+ let last=Date.now(),lastSaved=last,remainderMs=0;
  const fmt=n=>{n=Math.max(0,Math.floor(n));const h=Math.floor(n/3600),m=Math.floor(n%3600/60);return h+'時間 '+m+'分';};
- function update(){const now=Date.now();const delta=Math.max(0,Math.min(60,Math.floor((now-last)/1000)));if(delta){s.totalPlaySeconds+=delta;last+=delta*1000;}const unlocked=new Set(s.unlockedTitles);for(const d of defs)if(d.ok()&&!unlocked.has(d.id)){unlocked.add(d.id);s.unlockedTitles.push(d.id);}const val=document.getElementById('totalPlaytimeValue');if(val)val.textContent=fmt(s.totalPlaySeconds);const active=defs.find(d=>d.id===s.activeTitle&&unlocked.has(d.id));const av=document.getElementById('activeTitleValue');if(av)av.textContent=active?active.name:'なし';const list=document.getElementById('titleList');if(list){list.innerHTML=defs.map(d=>{const got=unlocked.has(d.id),on=s.activeTitle===d.id;return `<button type="button" data-title-id="${d.id}" class="${on?'active':''}" ${got?'':'disabled'} title="${d.desc}">${got?'🏅':'🔒'} ${d.name}</button>`;}).join('');}}
+ // 背景タブでタイマーが間引かれても、復帰後に実経過時間をまとめて加算する。
+ function update(){
+  const now=Date.now(),elapsed=Math.max(0,now-last);last=now;
+  remainderMs+=elapsed;
+  const delta=Math.floor(remainderMs/1000);
+  if(delta){s.totalPlaySeconds+=delta;remainderMs-=delta*1000;}
+  const unlocked=new Set(s.unlockedTitles);
+  for(const d of defs)if(d.ok()&&!unlocked.has(d.id)){unlocked.add(d.id);s.unlockedTitles.push(d.id);}
+  const val=document.getElementById('totalPlaytimeValue');if(val)val.textContent=fmt(s.totalPlaySeconds);
+  const active=defs.find(d=>d.id===s.activeTitle&&unlocked.has(d.id));
+  const av=document.getElementById('activeTitleValue');if(av)av.textContent=active?active.name:'なし';
+  const list=document.getElementById('titleList');
+  if(list){list.innerHTML=defs.map(d=>{const got=unlocked.has(d.id),on=s.activeTitle===d.id;return `<button type="button" data-title-id="${d.id}" class="${on?'active':''}" ${got?'':'disabled'} title="${d.desc}">${got?'🏅':'🔒'} ${d.name}</button>`;}).join('');}
+ }
+ function flushPlaytime(){update();originalSave();lastSaved=Date.now();}
  document.getElementById('titleList').addEventListener('click',e=>{const b=e.target.closest('[data-title-id]');if(!b||!s.unlockedTitles.includes(b.dataset.titleId))return;s.activeTitle=b.dataset.titleId;update();if(typeof save==='function')save();});
  const originalSave=save;save=function(){update();originalSave();};
  if(typeof finishVictory==='function'){const priorFinishVictory=finishVictory;finishVictory=function(){const battleBefore=s.battle;priorFinishVictory.apply(this,arguments);if(battleBefore?.alchemyBoss){const count=Number(s.bossVictoryCounts?.twins)||Number(s.specialDefeats?.twins)||0;const label=document.getElementById('alchemyClearText');if(label)label.textContent=(s.alchemyBossDefeated?'｜討伐済み：双子は炉心から解放された。再戦可能':'')+'｜撃破回数：'+count+'回';}};}
- update();setInterval(()=>{update();if(Date.now()-lastSaved>=15000){lastSaved=Date.now();originalSave();}},1000);
- window.addEventListener('pagehide',()=>{update();originalSave();});
+ update();
+ // 定期保存に加え、タブ切替・復帰・離脱時にも計測値を保存する。
+ setInterval(()=>{update();if(Date.now()-lastSaved>=5000){originalSave();lastSaved=Date.now();}},1000);
+ document.addEventListener('visibilitychange',()=>{flushPlaytime();});
+ window.addEventListener('pageshow',()=>{flushPlaytime();});
+ window.addEventListener('focus',()=>{flushPlaytime();});
+ window.addEventListener('pagehide',()=>{flushPlaytime();});
+ window.addEventListener('beforeunload',()=>{flushPlaytime();});
 })();
 </script>
 
