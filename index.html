@@ -1050,7 +1050,7 @@ footer{color:#9c94b4;font-size:12px;text-align:center;margin:18px}
 const initial={affection:10,magic:8,mood:70,energy:100,coins:12,crowAffection:0};
 const cloneInitial=()=>JSON.parse(JSON.stringify(initial));
 
-// ローカル保存データを読み込む。サーバー認証や改ざん防止は行わない個人プレイ用仕様。
+// ローカル保存データを読み込み、数値リソースの型と範囲を整えます。
 let s;
 try {
  const rawSaved=localStorage.getItem("hoshiLibrarySave");
@@ -1066,8 +1066,19 @@ try {
  s=cloneInitial();
 }
 s.unlockedCharacters=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];
+// 壊れた保存データによる NaN・負数・極端な値の伝播を防ぐ（不正対策ではなくデータ整合性のため）。
+const SAVE_NUMBER_MAX=1000000000;
+function normalizeSavedCount(value,fallback=0){
+ const n=Number(value);
+ return Number.isFinite(n)?Math.max(0,Math.min(SAVE_NUMBER_MAX,Math.floor(n))):fallback;
+}
+s.coins=normalizeSavedCount(s.coins,initial.coins);
+for(const bucket of ["craftMaterials","specialMaterials"]){
+ if(!s[bucket]||typeof s[bucket]!=="object"||Array.isArray(s[bucket]))s[bucket]={};
+ for(const key of Object.keys(s[bucket]))s[bucket][key]=normalizeSavedCount(s[bucket][key]);
+}
+
 // 所持キャラクターはメインセーブのみを正本として扱います。
-delete s.helPity;delete s.equipmentGachaPity;
  const $=id=>document.getElementById(id);
 const clamp=(v,min=0,max=100)=>Math.max(min,Math.min(max,v));
 const names={affection:"親密度",magic:"魔力",mood:"気分",energy:"体力",coins:"コイン"};
@@ -1096,37 +1107,9 @@ function render(){
  if(typeof renderCombat==="function")renderCombat();
  if(typeof renderAffinities==="function")renderAffinities();
  const cc0=$("coinCount");if(cc0)cc0.textContent=s.coins;
- $("crowText").dataset.affection=s.crowAffection||0;
- document.querySelectorAll("[data-action]").forEach(b=>{
-   const key=b.dataset.action, cost=key==="brew"?2:0, energy=key==="rest"?0:(actions[key]?.energy>0?actions[key].energy:0);
-   b.disabled=s.energy<energy || s.coins<cost;
- });if(typeof renderHelBanner==="function")renderHelBanner();if(typeof refreshLimitedCharacterVisibility==="function")refreshLimitedCharacterVisibility();
+ $("crowText").dataset.affection=s.crowAffection||0;if(typeof renderHelBanner==="function")renderHelBanner();if(typeof refreshLimitedCharacterVisibility==="function")refreshLimitedCharacterVisibility();
 }
-const messages={
- brew:["あなたは薬草を調合し、淡く紫色に光る魔法薬を完成させた。","慎重に材料を混ぜ合わせると、小さな泡とともに魔法薬ができあがった。","あなたの調合は成功した。薬瓶の中で魔力がきらめいている。"],
- garden:["あなたは温室の薬草に魔力水を与えた。新しい芽がひとつ伸びている。","薬草の手入れをしていると、葉の間に小さな光が宿った。","あなたは薬草の成長を観察し、研究ノートに記録した。"],
- talk:["あなたは図書館の仲間に声をかけ、穏やかな時間を過ごした。","仲間とのおしゃべりで、少し気持ちが軽くなった。","あなたは近くにいた仲間と話し、距離を縮めた。"],
- tidy:["あなたは自分の作業机を整理し、研究に使えるスペースを確保した。","散らばっていた資料を片付けると、役立ちそうな古いメモが見つかった。","あなたは道具を整頓し、素材の購入に使えるコインも見つけた。"],
- rest:["あなたはお気に入りのカップでお茶を飲み、ひと息ついた。","静かな図書館で椅子にもたれ、ゆっくりと休憩した。","温かいお茶を飲んで、気持ちと体力を回復させた。"]
-};
-const actions={
- brew:{energy:18,magic:8,coins:-2,mood:1},
- garden:{energy:14,mood:8,coins:3},
- talk:{energy:8,affection:5,mood:6},
- tidy:{energy:16,coins:4},
- rest:{energy:-24,mood:4}
-};
-function act(key){
- let a=actions[key];if(!a)return;
- if(key==="brew"&&s.coins<2){$("quote").textContent="コインが足りないみたい。薬草の世話か研究室の整理で集めよう。";render();return;}
- if(key!=="rest"&&s.energy<a.energy){$("quote").textContent="体力が足りません。休憩してから行動してください。";render();return;}
- if(key==="rest" && s.energy>=100){$("quote").textContent="体力は十分に回復している。";render();return;}
- for(let k in a){if(k==="energy")s.energy=clamp(s.energy-a[k]);else if(k==="coins")s.coins=Math.max(0,s.coins+a[k]);else s[k]=clamp(s[k]+a[k]);}
- /* 会話イベントでは好感度を上げない */
- let pool=messages[key];let msg=pool[Math.floor(Math.random()*pool.length)];
- $("quote").textContent=msg;
- render();save();
-}
+// 旧行動メニュー（messages/actions/act）は対応UIがないため削除済み。
 // --- 3-person elemental party battle ---
 // 探索開始時に参照する敵データ（未定義だったため開始ボタンで例外が発生していた）
 const foes=[
@@ -1913,7 +1896,7 @@ $("crowTalk").addEventListener("click",()=>{
  s.crowAffection=clamp((s.crowAffection||0)+1,0,99);
  const lines=["「……その本には触れるな。まだ封印が弱い」","「薬壺が必要か？　温室の素材を持ってくるといい」","「仮面のことは聞くな。……いつか話す」","「ハイネを頼む。研究室に籠もりきりで、放っておくと食事すら忘れる」"];
  const line=talkLine("crow",nextLine("crow",lines));
- $("crowText").textContent=line;$("quote").textContent="鎖が静かに揺れた。クロウは少しだけこちらを向いた。";render();
+ $("crowText").textContent=line;if($("quote"))$("quote").textContent="鎖が静かに揺れた。クロウは少しだけこちらを向いた。";render();
 });
 
 $("lilyTalk").addEventListener("click",()=>{
@@ -1922,7 +1905,7 @@ $("lilyTalk").addEventListener("click",()=>{
  const line=talkLine("lily",nextLine("lily",lines));
  $("lilyText").textContent=line;
  /* 会話では好感度を上げない */
- $("quote").textContent="ハイネは眠たげな目をこちらに向け、小さくため息をついた。";render();
+ if($("quote"))$("quote").textContent="ハイネは眠たげな目をこちらに向け、小さくため息をついた。";render();
 });
 
 $("momoTalk").addEventListener("click",()=>{
@@ -1930,7 +1913,7 @@ $("momoTalk").addEventListener("click",()=>{
  const lines=["「ハイネ先輩って、研究に夢中になると周りが見えなくなるよね」","「この花、あなたにあげる。大事にしてね？」","「クロウさん、怖そうだけど……実は優しいのかな？」","「今日はいっぱいお話ししよ。まだ帰りたくないな」"];
  const line=nextLine("momo",lines);
  $("momoText").textContent=line;
- $("quote").textContent="ユズリハは甘い笑みを浮かべ、あなたとの距離をぐっと縮めた。";render();
+ if($("quote"))$("quote").textContent="ユズリハは甘い笑みを浮かべ、あなたとの距離をぐっと縮めた。";render();
 });
 
 
@@ -1944,7 +1927,7 @@ $("akatsukiTalk").addEventListener("click",()=>{
  ];
  const line=nextLine("akatsuki",lines);
  $("akatsukiText").textContent=line;
- $("quote").textContent="フレアがエルナの肩で翼を広げ、竜の炎に魔法の光が重なった。";render();
+ if($("quote"))$("quote").textContent="フレアがエルナの肩で翼を広げ、竜の炎に魔法の光が重なった。";render();
 });
 
 
@@ -1981,7 +1964,7 @@ function companionTalk({id,name,cost=6,affection=2,mood=3,magic=0,lines,quote}){
  
  let line=getAffinityRaw(id)>=AFFINITY_MAX?maxAffinityLine(id,name,lines):talkLine(id,nextLine(id,lines));
  text.textContent=line;
- $("quote").textContent=quote;render();
+ if($("quote"))$("quote").textContent=quote;render();
 }
 $("midoriTalk").addEventListener("click",()=>companionTalk({
  id:"midori",name:"ミドリ",lines:[
