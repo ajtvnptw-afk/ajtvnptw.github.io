@@ -1047,99 +1047,23 @@ footer{color:#9c94b4;font-size:12px;text-align:center;margin:18px}
 
 
 <script>
-/* セーブデータ検証：JSON構造・型・サイズ・異常値を読み込み前に確認 */
-window.__validateHoshiSave = function(obj){
-  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
-  const known = ["coins","playerLevel","unlockedCharacters","equipmentOwned","party","affection","magic","mood","energy","crowAffection","battle","characters","inventory","equipment","quests","achievements","settings"];
-  if (!known.some(k => Object.prototype.hasOwnProperty.call(obj,k))) return false;
-  const forbidden = new Set(["__proto__","prototype","constructor"]);
-  let nodes = 0;
-  function walk(v, depth, key){
-    if (++nodes > 500000 || depth > 40) return false;
-    if (v === null || typeof v === "boolean") return true;
-    if (typeof v === "string") return v.length <= 1000000;
-    if (typeof v === "number") {
-      if (!Number.isFinite(v)) return false;
-      if (/^(coins|affection|magic|mood|energy|crowAffection|playerLevel|playerExp|battleWins|hp|hpNow|mp|mpNow|atk|def|magic|speed|exp|level|count|amount|quantity|price|gold)$/i.test(key || "") && Math.abs(v) > 1000000000000) return false;
-      return true;
-    }
-    if (Array.isArray(v)) {
-      if (v.length > 100000) return false;
-      if (key === "logs" && !v.every(x => typeof x === "string" && x.length <= 200000)) return false;
-      return v.every(x => walk(x, depth+1, ""));
-    }
-    if (typeof v === "object") {
-      const proto = Object.getPrototypeOf(v);
-      if (proto !== Object.prototype && proto !== null) return false;
-      const keys = Object.keys(v);
-      if (keys.length > 100000) return false;
-      for (const k of keys) if (forbidden.has(k) || !walk(v[k], depth+1, k)) return false;
-      return true;
-    }
-    return false;
-  }
-  if (!walk(obj,0,"")) return false;
-  for (const k of ["coins","playerLevel","playerExp","battleWins","energy","affection","magic","mood","crowAffection"]) {
-    if (k in obj && (typeof obj[k] !== "number" || !Number.isFinite(obj[k]) || obj[k] < 0 || obj[k] > 1000000000000)) return false;
-  }
-  for (const k of ["unlockedCharacters","equipmentOwned","party"]) if (k in obj && !Array.isArray(obj[k])) return false;
-  return true;
-};
 const initial={affection:10,magic:8,mood:70,energy:100,coins:12,crowAffection:0};
 const cloneInitial=()=>JSON.parse(JSON.stringify(initial));
 
-// セーブ改ざんの簡易検知（ローカル専用。サーバー認証の代替ではありません）
-// 保存キーと検証用文字列は分割・符号化して、ソース内での単純検索をしにくくしています。
-const _0x4b7a=(a)=>a.map(v=>String.fromCharCode(v^0x35)).join("");
-const _0x19c2=_0x4b7a([93,90,70,93,92,121,92,87,71,84,71,76,102,84,67,80,27,92,91,65,80,82,71,92,65,76]);
-const _0x6e31=_0x4b7a([125,90,70,93,92,121,92,87,71,84,71,76,24,89,90,86,84,89,24,92,91,65,80,82,71,92,65,76,24,67,4]);
-function _0x8ad4(value){
- const input=_0x6e31+"|"+JSON.stringify(value);
- let a=2166136261,b=0x9e3779b9;
- for(let i=0;i<input.length;i++){
-  const c=input.charCodeAt(i);
-  a=Math.imul(a^c,16777619)>>>0;
-  b=(Math.imul(b^(c+i),2246822519)+3266489917)>>>0;
- }
- return a.toString(16).padStart(8,"0")+b.toString(16).padStart(8,"0");
-}
-let legacySaveNeedsSeal=false;
-let saveBlockedByRecoveryFailure=false;
+// ローカル保存データを読み込む。サーバー認証や改ざん防止は行わない個人プレイ用仕様。
 let s;
 try {
  const rawSaved=localStorage.getItem("hoshiLibrarySave");
  const saved=rawSaved ? JSON.parse(rawSaved) : null;
- const storedSeal=localStorage.getItem(_0x19c2);
- if(saved && storedSeal && storedSeal!==_0x8ad4(saved)) throw new Error("セーブデータの改変または破損を検出しました");
- if(saved && !storedSeal) legacySaveNeedsSeal=true;
- if(saved && Object.prototype.hasOwnProperty.call(saved,"logs")) delete saved.logs; // 旧セーブ互換：ログ履歴は読み捨てる
- if (saved && !window.__validateHoshiSave(saved)) throw new Error("保存データの形式または内容が不正です");
- s=saved ? {...cloneInitial(),...saved} : cloneInitial();
+ if(saved && Object.prototype.hasOwnProperty.call(saved,"logs")) delete saved.logs;
+ s=saved && typeof saved==="object" && !Array.isArray(saved) ? {...cloneInitial(),...saved} : cloneInitial();
  for(const k of ["affection","magic","mood","energy","coins","crowAffection"]) {
    if(!Number.isFinite(Number(s[k]))) s[k]=initial[k];
  }
- s.playerLevel=s.playerLevel||1; s.playerExp=s.playerExp||0; delete s.playerName;delete s.playerGender;delete s.day;delete s.timeIdx;delete s.moves;delete s.knowledge;
+ s.playerLevel=s.playerLevel||1; s.playerExp=s.playerExp||0;
+ delete s.playerName;delete s.playerGender;delete s.day;delete s.timeIdx;delete s.moves;delete s.knowledge;
 } catch(e) {
-  // 破損した元データを復旧・初期化より先に別キーへ保全する。
-  try {
-    const damagedRaw=localStorage.getItem("hoshiLibrarySave");
-    if(damagedRaw) localStorage.setItem("hoshiLibrarySave.corrupt."+Date.now(),damagedRaw);
-  } catch(archiveError) {
-    saveBlockedByRecoveryFailure=true;
-    console.error("破損データを退避できないため、上書き保存を停止します。",archiveError);
-  }
-  try {
-    const backupRaw=localStorage.getItem("hoshiLibrarySave.backup");
-    const backup=backupRaw ? JSON.parse(backupRaw) : null;
-    if(backup && Object.prototype.hasOwnProperty.call(backup,"logs")) delete backup.logs;
-    if (!backup || !window.__validateHoshiSave(backup)) throw new Error("有効なバックアップがありません");
-    s={...cloneInitial(),...backup};
-    console.warn("保存データを読み込めなかったため、自動バックアップから復旧しました。",e);
-    try { localStorage.setItem("hoshiLibrarySave", JSON.stringify(s)); localStorage.setItem(_0x19c2,_0x8ad4(s)); } catch(_){ }
-  } catch(backupError) {
-    s=cloneInitial();
-    console.error("セーブデータとバックアップの両方を読み込めません。初期データで起動します。",e,backupError);
-  }
+ s=cloneInitial();
 }
 s.unlockedCharacters=Array.isArray(s.unlockedCharacters)?s.unlockedCharacters:[];
 // 所持キャラクターはメインセーブのみを正本として扱います。
@@ -1164,22 +1088,7 @@ function notifySaveFailure(error){
 function save(){
  try {
   delete s.logs;
-  if(saveBlockedByRecoveryFailure)throw new Error("破損データの退避に失敗したため、上書きを停止しています");
-  const payload=JSON.stringify(s);
-  const oldRaw=localStorage.getItem("hoshiLibrarySave");
-  if(oldRaw){
-   // 現在のセーブが正常な場合だけ、書き換え前にバックアップへ退避する。
-   const oldData=JSON.parse(oldRaw);
-   const oldSeal=localStorage.getItem(_0x19c2);
-   if(oldSeal&&oldSeal!==_0x8ad4(oldData))
-    throw new Error("現在のセーブデータが不正なため、安全のため保存を停止しました");
-   delete oldData.logs; // 旧バックアップもログ履歴を除いて圧縮
-   if(!window.__validateHoshiSave(oldData)) throw new Error("現在のセーブデータが不正なため、安全のため保存を停止しました");
-   localStorage.setItem("hoshiLibrarySave.backup",JSON.stringify(oldData));
-  }
-  localStorage.setItem("hoshiLibrarySave",payload);
-  localStorage.setItem(_0x19c2,_0x8ad4(s));
-  legacySaveNeedsSeal=false;
+  localStorage.setItem("hoshiLibrarySave",JSON.stringify(s));
  } catch(e) { notifySaveFailure(e); }
 }
 function render(){
@@ -1530,7 +1439,7 @@ function ensureGrowth(){if(!s.growthItems||typeof s.growthItems!=="object")s.gro
 function renderGrowth(){const box=$("growthShop");if(box)box.innerHTML="";const target=$("growthTarget");if(target)target.textContent="";}
 const AFFINITY_MAX=100;
 function ensureAffinityArchive(){s.affinityArchive=Array.isArray(s.affinityArchive)?s.affinityArchive:[];}
-function renderAffinityArchive(){document.querySelectorAll("#openAffinityArchive").forEach((b,i)=>{if(i>0)b.remove();});ensureAffinityArchive();const box=document.getElementById("affinityArchiveList");const page=document.getElementById("affinityArchivePage");const button=document.getElementById("openAffinityArchive");const unlocked=s.affinityArchive.length>0;if(page)page.hidden=!unlocked;if(button)button.hidden=!unlocked;if(!box)return;box.innerHTML=s.affinityArchive.slice().reverse().map(x=>`<div class="shop-item gift-item"><b>🎁 ${x.name}からの贈り物</b><div>${x.reward||"特別な贈り物"}</div></div>`).join("");}
+function renderAffinityArchive(){document.querySelectorAll("#openAffinityArchive").forEach((b,i)=>{if(i>0)b.remove();});ensureAffinityArchive();const box=document.getElementById("affinityArchiveList");const page=document.getElementById("affinityArchivePage");const button=document.getElementById("openAffinityArchive");const unlocked=s.affinityArchive.length>0;if(page)page.hidden=!unlocked;if(button)button.hidden=!unlocked;if(!box)return;const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));box.innerHTML=s.affinityArchive.slice().reverse().map(x=>`<div class="shop-item gift-item"><b>🎁 ${safe(x.name)}からの贈り物</b><div>${safe(x.reward||"特別な贈り物")}</div></div>`).join("");}
 // 闇鍋ガチャ追加装備
 function isPlayableEquipment(item){return !!item && (!item.devOnly || window.__DEV_MODE===true);}
 const expandedGachaEquipment = [
@@ -1711,8 +1620,10 @@ function gachaPull(count=1){
  for(let i=0;i<count;i++){
   const remaining=LIMITED_IDS.filter(id=>!s.unlockedCharacters.includes(id));
   const r=Math.random();let msg="",item=null;
-  // Character 5%; equipment 55%; consumables 30%; crafting materials 10%.
-  if(r<.05&&remaining.length){
+  // 未加入キャラが残っている間：キャラ5%／装備55%／消耗品30%／工房素材10%。
+  // 全キャラ加入後：キャラ枠5%を装備へ移し、装備60%／消耗品30%／工房素材10%。
+  const hasRemainingCharacters=remaining.length>0;
+  if(hasRemainingCharacters && r<.05){
    // ★1は★5より個別の排出率が高くなるよう、★1に12倍の重みを設定。
    const weighted=remaining.map(id=>({id,weight:(CAST.find(c=>c.id===id)?.rarity==="★1"?12:CAST.find(c=>c.id===id)?.rarity==="★4"?3:1)}));
    const totalWeight=weighted.reduce((sum,x)=>sum+x.weight,0);
@@ -1726,7 +1637,7 @@ function gachaPull(count=1){
    msg=`🌟【キャラクター】「${name}」が仲間になった！`;
    
    setupPartyRefresh();refreshLimitedCharacterVisibility();
-  }else if(r<.60||r<.05){
+  }else if(r<.60){
    const gearRoll=Math.random();
    if(gearRoll<.005)item=pick(pools.mythic);
    else if(gearRoll<.05)item=pick(pools.epic);
@@ -5741,7 +5652,7 @@ const names={valdis:"ヴァルディス",kageto:"カゲト",fio:"フィオ",koha
   if(!hint || hint.dataset.elementGuideV1 === "1")return;
   hint.dataset.elementGuideV1 = "1";
   hint.innerHTML =
-   '🧭「探索して敵を探す」を押すと、探索エリアの敵が出現します。敵を倒すと経験値・コイン・知識・素材や装備を獲得できます。' +
+   '🧭「探索して敵を探す」を押すと、探索エリアの敵が出現します。敵を倒すと経験値・コイン・素材や装備を獲得できます。' +
    '<br>⚔️ 攻撃または「属性スキル」で敵の属性を狙おう。弱点属性はダメージ1.5倍、相性不利は0.75倍。記載のない組み合わせは等倍（1.0倍）です。' +
    '<br><b>無属性</b>：どの属性に対してもダメージ倍率は等倍（1.0倍）。弱点・相性不利の影響を受けません。' +
    '<br><b>基本属性の相性（攻撃側 → 弱点となる敵属性）</b>' +
@@ -6032,7 +5943,7 @@ const names={valdis:"ヴァルディス",kageto:"カゲト",fio:"フィオ",koha
  }else if(b.turn%4===0){const target=alive[Math.floor(Math.random()*alive.length)],d=Math.round(f.magic*.52);target.hp=Math.max(0,target.hp-d);target.status=target.status||{};target.status.weaken=1;combatLog(`${f.name}の闇魔法！${target.name}に${d}ダメージ＋弱体化！`);}
  renderCombat();render();save();};
  const oldVictory=finishVictory;finishVictory=function(){const b=s.battle,was=b?.active&&b.darkRealm,bossWin=!!b?.darkRealmBoss,defeated=(b?.foes||[b?.foe]).filter(Boolean).map(f=>({...f}));oldVictory.apply(this,arguments);if(!was)return;s.darkRealmWins++;if(bossWin){s.darkRealmBossWins=(Number(s.darkRealmBossWins)||0)+1;s.darkRealmBossDefeated=true;ensureEquipment();const gained=[];gear.forEach((x,i)=>{if(!s.equipmentOwned.includes(x.id)&&Math.random()<(i===3?.65:.8)){s.equipmentOwned.push(x.id);recordEquipment(x.id);gained.push(x.name);}});combatLog(gained.length?'🥀 シオンを撃破！魔界限定装備を獲得：'+gained.join('／'):'🥀 シオンを撃破！今回は装備の発見はなかった。');}const mats=['黒薔薇の花弁','吸血鬼の血晶','魔族の心核','深淵の魔石','魔血の薬液','悪魔の翼片','血月の砂','呪われた絹糸','魔界の古文書','冥府の香草','黒曜の骨片','夜魔の蜜'];const got=[];defeated.forEach(f=>{const n=1+(Math.random()<.55?1:0);for(let i=0;i<n;i++){const m=mats[Math.floor(Math.random()*mats.length)];s.darkRealmMaterials[m]=(s.darkRealmMaterials[m]||0)+1;s.craftMaterials=s.craftMaterials||{};s.craftMaterials[m]=(s.craftMaterials[m]||0)+1;got.push(m);}});if(got.length)combatLog('🌑 魔界限定素材：'+got.join('／'));if($('darkRealmStatus'))$('darkRealmStatus').textContent=`魔界での勝利 ${s.darkRealmWins}回｜シオン討伐：${s.darkRealmBossDefeated?'達成':'未達成'}｜素材 ${Object.values(s.darkRealmMaterials).reduce((a,v)=>a+v,0)}個`;if(typeof renderShop==='function')renderShop();save();};
- const oldRender=render;render=function(){oldRender.apply(this,arguments);const el=$('darkRealmStatus');if(el&&!s.battle?.darkRealm)el.textContent=`魔界での勝利 ${s.darkRealmWins}回｜シオン討伐：${s.darkRealmBossDefeated?'達成':'未達成'}｜素材 ${Object.values(s.darkRealmMaterials).reduce((a,v)=>a+v,0)}個`;const loot=$('darkRealmLootStatus');if(loot){const entries=Object.entries(s.darkRealmMaterials).filter(([,v])=>v>0);loot.innerHTML='<b>所持している魔界素材</b><br>'+(entries.length?entries.map(([k,v])=>`${k} ×${v}`).join(' ／ '):'まだ素材を持っていません。');}};
+ const oldRender=render;render=function(){oldRender.apply(this,arguments);const el=$('darkRealmStatus');if(el&&!s.battle?.darkRealm)el.textContent=`魔界での勝利 ${s.darkRealmWins}回｜シオン討伐：${s.darkRealmBossDefeated?'達成':'未達成'}｜素材 ${Object.values(s.darkRealmMaterials).reduce((a,v)=>a+v,0)}個`;const loot=$('darkRealmLootStatus');if(loot){const entries=Object.entries(s.darkRealmMaterials).filter(([,v])=>v>0);loot.innerHTML='<b>所持している魔界素材</b><br>'+(entries.length?entries.map(([k,v])=>`${String(k).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))} ×${v}`).join(' ／ '):'まだ素材を持っていません。');}};
  document.addEventListener('click',e=>{if(e.target.closest('#darkRealmExplore,#darkRealmBoss'))requestAnimationFrame(()=>$('battlePanel')?.scrollIntoView({behavior:'smooth',block:'start'}));});
 })();
 </script>
